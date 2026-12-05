@@ -1,0 +1,6 @@
+{
+  "name": "ConciliaCore",
+  "description": "Plataforma multi-escritório de inteligência contábil, conciliação bancária e integração fiscal gratuita.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
