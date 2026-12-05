@@ -223,9 +223,7 @@ export function authenticateOwnerAdmin(email: string, password: string): { email
     return null;
   }
 
-    return null;
-  }
-  const db = readDb();
+     const db = readDb();
   if (!db.ownerAdmin) return null;
   if (
     safeCompareStrings(normalizedEmail, db.ownerAdmin.email.toLowerCase()) &&
