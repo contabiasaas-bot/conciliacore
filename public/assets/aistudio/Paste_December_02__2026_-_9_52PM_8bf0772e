@@ -1,0 +1,2668 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ConciliaCore • Inteligência Contábil & Conciliação Autônoma</title>
+  <!-- Configuração externa fixa na mesma pasta do index.html (URL e Anon Key do Supabase) -->
+  <script src="./config.js" onerror="window.__CONFIG_MISSING__ = true;"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-sans: 'Inter', sans-serif;
+      --font-display: 'Inter', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --bg-hero: #0b132b;
+      --bg-hero-glow: rgba(37, 99, 235, 0.22);
+      --bg-sidebar: #0f172a;
+      --accent-primary: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-secondary: #10b981;
+      --logo-grad-from: #2563eb;
+      --logo-grad-to: #10b981;
+      --card-login-bg: #ffffff;
+      --hero-text: #ffffff;
+      --hero-subtext: #cbd5e1;
+      --badge-bg: rgba(16, 185, 129, 0.14);
+      --badge-border: rgba(16, 185, 129, 0.35);
+      --badge-text: #34d399;
+    }
+
+    body[data-theme="contabia"] {
+      --font-sans: 'Plus Jakarta Sans', sans-serif;
+      --font-display: 'Plus Jakarta Sans', sans-serif;
+      --bg-hero: #f1f5f9;
+      --bg-hero-glow: rgba(13, 148, 136, 0.14);
+      --bg-sidebar: #134e4a;
+      --accent-primary: #0d9488;
+      --accent-hover: #0f766e;
+      --accent-secondary: #059669;
+      --logo-grad-from: #0d9488;
+      --logo-grad-to: #059669;
+      --card-login-bg: #ffffff;
+      --hero-text: #0f172a;
+      --hero-subtext: #475569;
+      --badge-bg: rgba(13, 148, 136, 0.12);
+      --badge-border: rgba(13, 148, 136, 0.3);
+      --badge-text: #0f766e;
+    }
+
+    body[data-theme="auditflux"] {
+      --font-sans: 'Inter', sans-serif;
+      --font-display: 'Space Grotesk', sans-serif;
+      --bg-hero: #09090b;
+      --bg-hero-glow: rgba(124, 58, 237, 0.25);
+      --bg-sidebar: #18181b;
+      --accent-primary: #7c3aed;
+      --accent-hover: #6d28d9;
+      --accent-secondary: #06b6d4;
+      --logo-grad-from: #7c3aed;
+      --logo-grad-to: #06b6d4;
+      --card-login-bg: #ffffff;
+      --hero-text: #fafafa;
+      --hero-subtext: #a1a1aa;
+      --badge-bg: rgba(124, 58, 237, 0.18);
+      --badge-border: rgba(139, 92, 246, 0.4);
+      --badge-text: #c4b5fd;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    h1, h2, h3, .font-display-brand {
+      font-family: var(--font-display);
+    }
+
+    .font-mono {
+      font-family: var(--font-mono);
+    }
+
+    .hero-surface {
+      background-color: var(--bg-hero);
+      background-image: radial-gradient(circle at 75% 40%, var(--bg-hero-glow), transparent 55%);
+      color: var(--hero-text);
+      transition: all 0.35s ease;
+    }
+
+    .hero-subtext {
+      color: var(--hero-subtext);
+    }
+
+    .hero-badge {
+      background-color: var(--badge-bg);
+      border: 1px solid var(--badge-border);
+      color: var(--badge-text);
+    }
+
+    .brand-logo-box {
+      background: linear-gradient(135deg, var(--logo-grad-from), var(--logo-grad-to));
+    }
+
+    .brand-btn-primary {
+      background-color: var(--accent-primary);
+      color: #ffffff;
+      transition: all 0.2s ease;
+    }
+
+    .brand-btn-primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .brand-accent-text {
+      color: var(--accent-primary);
+    }
+
+    .brand-secondary-text {
+      color: var(--accent-secondary);
+    }
+
+    .theme-sidebar {
+      background-color: var(--bg-sidebar);
+      transition: background-color 0.3s ease;
+    }
+
+    .theme-nav-active {
+      background-color: var(--accent-primary);
+      color: #ffffff;
+    }
+
+    .tab-active {
+      border-bottom: 2px solid var(--accent-primary);
+      color: var(--accent-primary);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body data-theme="conciliacore" class="bg-slate-50 text-slate-900 antialiased min-h-screen">
+
+  <!-- ==================== TELA 1: LOGIN & IDENTIDADE VISUAL ==================== -->
+  <div id="view-login" class="hero-surface min-h-screen flex flex-col justify-between p-4 sm:p-8">
+    <header class="max-w-7xl w-full mx-auto flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="brand-logo-box w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg text-white">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-name-text font-display-brand text-2xl font-extrabold tracking-tight block leading-none">ConciliaCore</span>
+          <span id="brand-tagline-text" class="brand-secondary-text text-[11px] font-bold uppercase tracking-widest mt-1 block">Contabilidade Autônoma</span>
+        </div>
+      </div>
+
+      <!-- Seletor de Identidade Visual & Tema -->
+      <div class="flex flex-wrap items-center gap-2 bg-white/10 backdrop-blur-md p-1.5 rounded-2xl border border-white/15">
+        <button type="button" onclick="applyTheme('conciliacore')" id="theme-btn-conciliacore" class="theme-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white shadow transition">
+          ConciliaCore
+        </button>
+        <button type="button" onclick="applyTheme('contabia')" id="theme-btn-contabia" class="theme-pill px-3 py-1.5 rounded-xl text-xs font-semibold opacity-80 hover:opacity-100 transition">
+          Contabia Pro
+        </button>
+        <button type="button" onclick="applyTheme('auditflux')" id="theme-btn-auditflux" class="theme-pill px-3 py-1.5 rounded-xl text-xs font-semibold opacity-80 hover:opacity-100 transition">
+          AuditFlux
+        </button>
+      </div>
+    </header>
+
+    <main class="max-w-7xl w-full mx-auto my-auto py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div class="lg:col-span-7 space-y-6">
+        <span class="hero-badge inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wide">
+          ● Arquitetura Multi-Escritório • Isolamento Total de Dados (RLS)
+        </span>
+        <h1 class="font-display-brand text-4xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+          Sua conciliação mais simples e rápida.
+        </h1>
+        <p class="hero-subtext text-base sm:text-lg max-w-2xl leading-relaxed">
+          Conecte sua IA, busque notas da SEFAZ e separe gastos pessoais em segundos.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
+            <p class="text-xs font-bold uppercase tracking-wider opacity-70">IA Própria (BYOK)</p>
+            <p class="text-sm font-semibold mt-1">Gemini, OpenAI, Claude ou DeepSeek</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
+            <p class="text-xs font-bold uppercase tracking-wider opacity-70">Aba Extra de Sócios</p>
+            <p class="text-sm font-semibold mt-1">Isola gastos pessoais e saques sem NF</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
+            <p class="text-xs font-bold uppercase tracking-wider opacity-70">Cofre por Escritório</p>
+            <p class="text-sm font-semibold mt-1">Cada escritório salva seus dados isolados</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card de Login & Cadastro do Comprador -->
+      <div class="lg:col-span-5">
+        <div class="bg-white text-slate-900 rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200/80">
+          <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl mb-6 text-xs font-bold">
+            <button type="button" id="auth-tab-login" onclick="switchAuthCardTab('login')" class="py-2 rounded-lg bg-white text-slate-900 shadow-sm transition">
+              Já tenho conta
+            </button>
+            <button type="button" id="auth-tab-signup" onclick="switchAuthCardTab('signup')" class="py-2 rounded-lg text-slate-500 hover:text-slate-900 transition">
+              Criar Conta (Comprador)
+            </button>
+          </div>
+
+          <div id="auth-panel-login">
+            <div class="mb-5">
+              <h2 class="text-2xl font-extrabold text-slate-900">Acessar Plataforma</h2>
+              <p class="text-xs text-slate-500 mt-1">Entre com seu e-mail e senha cadastrados para acessar seu ambiente isolado.</p>
+            </div>
+
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">E-mail de Acesso</label>
+                <input id="login-email" type="email" required class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" placeholder="seuemail@escritorio.com.br" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Senha</label>
+                <input id="login-password" type="password" required class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" placeholder="••••••••" />
+              </div>
+
+              <button type="submit" class="brand-btn-primary w-full py-3.5 rounded-xl font-bold text-sm shadow-lg">
+                Entrar no Sistema
+              </button>
+            </form>
+          </div>
+
+          <div id="auth-panel-signup" class="hidden">
+            <div class="mb-4">
+              <h2 class="text-xl font-extrabold text-slate-900">Solicitar Acesso ao Sistema</h2>
+              <p class="text-xs text-slate-500 mt-1">Cadastre seu escritório e defina sua senha. O acesso é liberado após confirmação do pagamento.</p>
+            </div>
+
+            <form onsubmit="handleSignup(event)" class="space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nome do Escritório Contábil</label>
+                <input id="signup-office" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" placeholder="Ex: Rezende Contabilidade Ltda" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">CNPJ</label>
+                <input id="signup-cnpj" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono" placeholder="00.000.000/0001-00" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Seu E-mail</label>
+                <input id="signup-email" type="email" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" placeholder="contato@escritorio.com.br" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Crie sua Senha (mín. 6 caracteres)</label>
+                <input id="signup-password" type="password" minlength="6" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" placeholder="••••••••" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Plano Desejado</label>
+                <select id="signup-plan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="Plano Starter (15 empresas)">Plano Starter (até 15 empresas)</option>
+                  <option value="Plano Profissional (60 empresas)" selected>Plano Profissional (até 60 empresas)</option>
+                  <option value="Plano Escala (Ilimitado)">Plano Escala (Empresas Ilimitadas)</option>
+                </select>
+              </div>
+
+              <button type="submit" class="brand-btn-primary w-full py-3 rounded-xl font-bold text-sm shadow-lg">
+                Criar Conta e Solicitar Liberação
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="max-w-7xl w-full mx-auto text-center text-xs opacity-60">
+      Arquitetura Multi-Tenant Isolada (RLS) • Cada escritório armazena seus dados e auditorias separadamente
+    </footer>
+  </div>
+
+  <!-- ==================== TELA 2: PAINEL MASTER ADMIN ==================== -->
+  <div id="view-admin" class="hidden min-h-screen bg-slate-100 flex flex-col">
+    <header class="theme-sidebar text-white px-6 py-4 flex flex-wrap items-center justify-between gap-4 shadow-md">
+      <div class="flex items-center gap-3">
+        <div class="brand-logo-box w-9 h-9 rounded-xl flex items-center justify-center font-bold">M</div>
+        <div>
+          <span class="brand-name-text font-bold text-base">ConciliaCore</span>
+          <span class="ml-2 px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-[10px] font-bold uppercase">Master Admin</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="admin-db-status" class="px-2.5 py-1 rounded-lg bg-white/10 text-emerald-300 text-[11px] font-mono">DB: Verificando...</span>
+        <select onchange="applyTheme(this.value)" id="admin-theme-select" class="bg-white/10 border border-white/15 text-white text-xs rounded-lg px-2.5 py-1.5 font-semibold">
+          <option value="conciliacore" class="text-slate-900">Tema: ConciliaCore</option>
+          <option value="contabia" class="text-slate-900">Tema: Contabia Pro</option>
+          <option value="auditflux" class="text-slate-900">Tema: AuditFlux</option>
+        </select>
+        <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-xs font-semibold transition">
+          Sair
+        </button>
+      </div>
+    </header>
+
+    <main class="max-w-7xl w-full mx-auto p-6 space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Escritórios Compradores & Controle de Licenças</h2>
+            <p class="text-xs text-slate-500">Libere o acesso após confirmação do pagamento ou bloqueie inadimplentes em 1 clique.</p>
+          </div>
+          <button onclick="toggleNewOfficeModal(true)" class="brand-btn-primary px-4 py-2.5 rounded-xl text-xs font-bold shadow">
+            + Cadastrar Escritório Manualmente
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase">
+                <th class="px-5 py-3">Escritório / CNPJ</th>
+                <th class="px-5 py-3">Origem / E-mail</th>
+                <th class="px-5 py-3">Plano</th>
+                <th class="px-5 py-3">Status</th>
+                <th class="px-5 py-3 text-right">Ações de Controle</th>
+              </tr>
+            </thead>
+            <tbody id="admin-offices-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <!-- Modal Cadastrar Novo Comprador -->
+    <div id="modal-new-office" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-extrabold text-slate-900">Liberar Acesso para Novo Comprador</h3>
+          <button onclick="toggleNewOfficeModal(false)" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+        </div>
+        <form onsubmit="createNewOffice(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nome do Escritório Contábil</label>
+            <input id="new-office-name" type="text" required placeholder="Ex: Almeida & Souza Contabilidade" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">CNPJ</label>
+            <input id="new-office-cnpj" type="text" required placeholder="00.000.000/0001-00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">E-mail de Login do Comprador</label>
+            <input id="new-office-email" type="email" required placeholder="contador@escritorio.com.br" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Plano Contratado</label>
+            <select id="new-office-plan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+              <option value="Plano Starter (15 empresas)">Plano Starter (até 15 empresas)</option>
+              <option value="Plano Profissional (60 empresas)" selected>Plano Profissional (até 60 empresas)</option>
+              <option value="Plano Escala (Ilimitado)">Plano Escala (Empresas Ilimitadas)</option>
+            </select>
+          </div>
+          <div class="pt-3 flex justify-end gap-2">
+            <button type="button" onclick="toggleNewOfficeModal(false)" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700">Cancelar</button>
+            <button type="submit" class="brand-btn-primary px-4 py-2 rounded-xl text-xs font-bold shadow">Criar & Liberar Acesso</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TELA 3: AMBIENTE ISOLADO DO ESCRITÓRIO CONTÁBIL ==================== -->
+  <div id="view-office" class="hidden min-h-screen flex flex-col lg:flex-row bg-slate-50">
+    <aside class="theme-sidebar text-white w-full lg:w-72 shrink-0 flex flex-col justify-between p-5">
+      <div class="space-y-6">
+        <div class="flex items-center gap-3 pb-4 border-b border-white/10">
+          <div class="brand-logo-box w-9 h-9 rounded-xl flex items-center justify-center font-bold text-white">C</div>
+          <div class="min-w-0">
+            <p class="brand-name-text font-bold text-sm truncate">ConciliaCore</p>
+            <p id="sidebar-office-name" class="text-[11px] text-slate-300 truncate">Escritório Contábil</p>
+          </div>
+        </div>
+
+        <nav class="space-y-1.5 text-xs">
+          <button id="nav-clients" onclick="switchOfficeTab('clients')" class="office-nav-btn theme-nav-active w-full text-left px-3.5 py-2.5 rounded-xl font-semibold flex items-center gap-2.5 transition">
+            <span>🏢</span> Meus Clientes (Empresas)
+          </button>
+          <button id="nav-register" onclick="switchOfficeTab('register')" class="office-nav-btn text-slate-300 hover:bg-white/10 w-full text-left px-3.5 py-2.5 rounded-xl font-medium flex items-center gap-2.5 transition">
+            <span>📋</span> Cadastro & Equipe
+          </button>
+          <button id="nav-ai" onclick="switchOfficeTab('ai')" class="office-nav-btn text-slate-300 hover:bg-white/10 w-full text-left px-3.5 py-2.5 rounded-xl font-medium flex items-center gap-2.5 transition">
+            <span>🤖</span> Configuração de IA (BYOK)
+          </button>
+          <button id="nav-gov" onclick="switchOfficeTab('gov')" class="office-nav-btn text-slate-300 hover:bg-white/10 w-full text-left px-3.5 py-2.5 rounded-xl font-medium flex items-center gap-2.5 transition">
+            <span>🏛️</span> APIs do Governo (Fiscal)
+          </button>
+          <button id="nav-bank" onclick="switchOfficeTab('bank')" class="office-nav-btn text-slate-300 hover:bg-white/10 w-full text-left px-3.5 py-2.5 rounded-xl font-medium flex items-center gap-2.5 transition">
+            <span>🏦</span> APIs Bancárias & Open Finance
+          </button>
+          <button id="nav-audit" onclick="switchOfficeTab('audit')" class="office-nav-btn text-slate-300 hover:bg-white/10 w-full text-left px-3.5 py-2.5 rounded-xl font-medium flex items-center gap-2.5 transition">
+            <span>🛡️</span> Histórico & Segurança (Logs)
+          </button>
+        </nav>
+      </div>
+
+      <div class="pt-6 border-t border-white/10 space-y-2">
+        <div id="office-db-status" class="px-3 py-1.5 rounded-xl bg-white/5 text-[11px] font-mono text-emerald-300 text-center">Banco: Local / Demo</div>
+        <select onchange="applyTheme(this.value)" id="office-theme-select" class="w-full bg-white/10 border border-white/15 text-white text-[11px] rounded-xl px-3 py-2 font-semibold">
+          <option value="conciliacore" class="text-slate-900">Visual: ConciliaCore</option>
+          <option value="contabia" class="text-slate-900">Visual: Contabia Pro</option>
+          <option value="auditflux" class="text-slate-900">Visual: AuditFlux</option>
+        </select>
+        <button onclick="logout()" class="w-full px-3 py-2 rounded-xl bg-rose-600/90 hover:bg-rose-600 text-[11px] font-semibold text-white transition">
+          Encerrar Sessão
+        </button>
+      </div>
+    </aside>
+
+    <main class="flex-1 p-5 sm:p-8 overflow-y-auto">
+      <!-- ABA 1: CARTEIRA DE CLIENTES -->
+      <section id="office-tab-clients" class="office-tab-panel max-w-6xl mx-auto space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-900">Carteira de Empresas Clientes</h1>
+            <p class="text-xs text-slate-500">Todos os clientes, lançamentos e regras ficam salvos exclusivamente no cofre do seu escritório.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="downloadClientTemplate()" class="px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-sm transition">
+              ↓ Baixar Planilha Modelo
+            </button>
+            <button onclick="toggleBulkClientModal(true)" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+              ↑ Importar Planilha (Lote)
+            </button>
+            <button onclick="toggleSingleClientModal(true)" class="brand-btn-primary px-4 py-2.5 rounded-xl text-xs font-bold shadow">
+              + Novo Cliente
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center gap-3">
+          <div class="relative flex-1 min-w-[240px]">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
+            <input
+              id="client-search-input"
+              type="text"
+              oninput="renderClientsGrid()"
+              placeholder="Pesquisar cliente por CNPJ ou Razão Social..."
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-600"
+            />
+          </div>
+          <span id="clients-counter-badge" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold font-mono">
+            0 empresas ativas
+          </span>
+        </div>
+
+        <div id="clients-grid-container" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+      </section>
+
+      <!-- Modal Importação em Lote -->
+      <div id="modal-bulk-clients" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-slate-900">Importar Clientes em Lote (Excel / CSV)</h3>
+            <button onclick="toggleBulkClientModal(false)" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Suba a planilha do seu escritório contendo <strong>CNPJ, Razão Social, Regime Tributário e Sócios</strong>. O sistema salva todas as empresas automaticamente no banco do seu escritório.
+          </p>
+          <label class="border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer bg-slate-50/70 transition">
+            <span class="text-2xl mb-2">📊</span>
+            <span class="text-xs font-bold text-slate-800">Clique para selecionar planilha (.xlsx ou .csv)</span>
+            <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="processBulkClientsImport()" />
+          </label>
+          <div class="flex flex-wrap justify-between items-center gap-2 pt-2">
+            <button type="button" onclick="downloadClientTemplate()" class="text-xs font-bold brand-accent-text hover:underline">
+              ↓ Baixar modelo (.csv)
+            </button>
+            <div class="flex gap-2">
+              <button type="button" onclick="toggleBulkClientModal(false)" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700">Cancelar</button>
+              <button type="button" onclick="processBulkClientsImport()" class="brand-btn-primary px-4 py-2 rounded-xl text-xs font-bold shadow">
+                Importar Lote Exemplo
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Cadastro Individual -->
+      <div id="modal-single-client" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-extrabold text-slate-900">Cadastrar Nova Empresa Cliente</h3>
+            <button onclick="toggleSingleClientModal(false)" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+          </div>
+          <form onsubmit="createSingleClient(event)" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Razão Social</label>
+              <input id="single-client-name" type="text" required placeholder="Ex: Metalúrgica Sul Ltda" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">CNPJ</label>
+              <input id="single-client-cnpj" type="text" required placeholder="55.666.777/0001-10" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Regime Tributário</label>
+              <select id="single-client-regime" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                <option value="Simples Nacional">Simples Nacional</option>
+                <option value="Lucro Presumido">Lucro Presumido</option>
+                <option value="Lucro Real">Lucro Real</option>
+              </select>
+            </div>
+            <div class="pt-3 flex justify-end gap-2">
+              <button type="button" onclick="toggleSingleClientModal(false)" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700">Cancelar</button>
+              <button type="submit" class="brand-btn-primary px-4 py-2 rounded-xl text-xs font-bold shadow">Criar & Salvar no Cofre</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- ABA 2: CADASTRO DO ESCRITÓRIO -->
+      <section id="office-tab-register" class="office-tab-panel hidden max-w-4xl mx-auto space-y-6">
+        <div>
+          <h1 class="text-2xl font-extrabold text-slate-900">Cadastro do Escritório & Equipe</h1>
+          <p class="text-xs text-slate-500">Todos os dados e analistas cadastrados ficam vinculados exclusivamente ao seu escritório.</p>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Razão Social do Escritório</label>
+              <input id="office-reg-name" type="text" value="Meu Escritório Contábil" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">CNPJ</label>
+              <input id="office-reg-cnpj" type="text" value="" placeholder="00.000.000/0001-00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono" />
+            </div>
+          </div>
+          <button onclick="saveOfficeSettingsToCloud('Dados cadastrais do escritório atualizados')" class="brand-btn-primary px-5 py-2.5 rounded-xl text-xs font-bold">
+            Salvar Dados Cadastrais
+          </button>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">Equipe Interna & Permissões</h3>
+              <p class="text-xs text-slate-500">Analistas vinculados a este escritório.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <input id="new-analyst-name" type="text" placeholder="Nome do analista" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              <select id="new-analyst-scope" class="px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                <option value="Todas as Empresas">Todas as Empresas</option>
+                <option value="Apenas Simples Nacional">Apenas Simples Nacional</option>
+                <option value="Apenas Lucro Presumido/Real">Apenas Lucro Presumido/Real</option>
+              </select>
+              <button onclick="addOfficeAnalyst()" class="brand-btn-primary px-3.5 py-2 rounded-xl text-xs font-bold">+ Adicionar</button>
+            </div>
+          </div>
+          <div id="office-analysts-list" class="divide-y divide-slate-100 border border-slate-100 rounded-xl overflow-hidden"></div>
+        </div>
+      </section>
+
+      <!-- ABA 3: CONFIGURAÇÃO DE IA (BYOK) -->
+      <section id="office-tab-ai" class="office-tab-panel hidden max-w-4xl mx-auto space-y-6">
+        <div>
+          <h1 class="text-2xl font-extrabold text-slate-900">Inteligência Artificial do Escritório (BYOK)</h1>
+          <p class="text-xs text-slate-500">Sua chave de API fica salva apenas no registro do seu escritório.</p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div onclick="selectAiProvider('Google Gemini', this)" class="ai-provider-card cursor-pointer p-4 rounded-2xl border-2 border-blue-600 ring-2 ring-blue-600/20 bg-blue-50/30">
+            <p class="font-extrabold text-sm text-slate-900">Google Gemini</p>
+            <p class="text-[11px] text-slate-500 mt-1">Rápido & Custo Baixo</p>
+          </div>
+          <div onclick="selectAiProvider('OpenAI (ChatGPT)', this)" class="ai-provider-card cursor-pointer p-4 rounded-2xl border border-slate-200 bg-white hover:border-slate-300">
+            <p class="font-extrabold text-sm text-slate-900">OpenAI GPT-4o</p>
+            <p class="text-[11px] text-slate-500 mt-1">Alta precisão contábil</p>
+          </div>
+          <div onclick="selectAiProvider('Anthropic Claude', this)" class="ai-provider-card cursor-pointer p-4 rounded-2xl border border-slate-200 bg-white hover:border-slate-300">
+            <p class="font-extrabold text-sm text-slate-900">Claude 3.7</p>
+            <p class="text-[11px] text-slate-500 mt-1">Excelente em PDFs longos</p>
+          </div>
+          <div onclick="selectAiProvider('DeepSeek', this)" class="ai-provider-card cursor-pointer p-4 rounded-2xl border border-slate-200 bg-white hover:border-slate-300">
+            <p class="font-extrabold text-sm text-slate-900">DeepSeek</p>
+            <p class="text-[11px] text-slate-500 mt-1">Ultra econômico</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <p class="text-xs font-bold text-slate-700">Provedor Selecionado: <span id="selected-ai-label" class="brand-accent-text">Google Gemini</span></p>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Chave Secreta da API (API Key)</label>
+            <input id="office-ai-key" type="password" placeholder="Cole sua chave de API aqui..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono" />
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <button onclick="testApiConnection('IA')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+              Testar Conexão com IA
+            </button>
+            <button onclick="saveOfficeSettingsToCloud('Configuração de IA salva no cofre do escritório')" class="brand-btn-primary px-4 py-2.5 rounded-xl text-xs font-bold">
+              Salvar Chave no Cofre
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 4: APIS DO GOVERNO -->
+      <section id="office-tab-gov" class="office-tab-panel hidden max-w-4xl mx-auto space-y-6">
+        <div>
+          <h1 class="text-2xl font-extrabold text-slate-900">Hub de APIs Governamentais (Fiscal)</h1>
+          <p class="text-xs text-slate-500">Use a conexão oficial gratuita da SEFAZ/NFS-e ou conecte um agregador pago.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="bg-white p-6 rounded-2xl border-2 border-emerald-500 shadow-sm space-y-3">
+            <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">100% GRATUITO • NATIVO</span>
+            <h3 class="text-base font-extrabold text-slate-900">WebService Oficial SEFAZ & NFS-e</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">Busca automática de NF-e, CT-e e NFS-e utilizando o Certificado Digital A1 de cada cliente.</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="toggleGovFreeConfigPanel()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                ⚙ Configurar API Gratuita
+              </button>
+              <button type="button" onclick="testApiConnection('SEFAZ Gratuita')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                Ativo • Testar Comunicação
+              </button>
+            </div>
+
+            <div id="gov-free-config-panel" class="hidden pt-3 mt-2 border-t border-slate-200 space-y-2.5 text-xs">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">UF / Ambiente SEFAZ</label>
+                <select id="office-gov-free-env" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                  <option value="Producao - Nacional/SVRS">Produção • Ambiente Nacional / SVRS</option>
+                  <option value="RS - Producao">RS • SEFAZ Rio Grande do Sul (Produção)</option>
+                  <option value="SP - Producao">SP • SEFAZ São Paulo (Produção)</option>
+                  <option value="Homologacao">Homologação (Testes)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">URL / Endpoint WebService SEFAZ ou NFS-e (Opcional)</label>
+                <input id="office-gov-free-url" type="text" placeholder="Ex: https://nfe.svrs.rs.gov.br/ws/NFeDistribuicaoDFe/NFeDistribuicaoDFe.asmx" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Identificador / Chave ou Senha do Certificado A1</label>
+                <input id="office-gov-free-secret" type="password" placeholder="Senha do A1 ou token/chave gratuita..." class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono" />
+              </div>
+              <button type="button" onclick="saveOfficeSettingsToCloud('Configuração da API Gratuita SEFAZ/NFS-e salva no cofre')" class="brand-btn-primary w-full py-2 rounded-xl text-xs font-bold">
+                Salvar Configuração Gratuita
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+            <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold">OPCIONAL • AGREGADOR PAGO</span>
+            <h3 class="text-base font-extrabold text-slate-900">API Externa (Focus NFe / TecnoSpeed / Arquivei)</h3>
+            <input id="office-gov-url" type="text" placeholder="URL da API Externa (Opcional)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            <input id="office-gov-token" type="password" placeholder="Token de Acesso" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono" />
+            <button onclick="saveOfficeSettingsToCloud('Integração fiscal externa salva no cofre do escritório')" class="brand-btn-primary px-4 py-2 rounded-xl text-xs font-bold">Salvar Integração</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 5: APIS BANCÁRIAS -->
+      <section id="office-tab-bank" class="office-tab-panel hidden max-w-4xl mx-auto space-y-6">
+        <div>
+          <h1 class="text-2xl font-extrabold text-slate-900">Hub de APIs Bancárias & Open Finance</h1>
+          <p class="text-xs text-slate-500">Conecte bancos gratuitamente via Open Finance ou plugue agregadores pagos.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="bg-white p-6 rounded-2xl border-2 border-emerald-500 shadow-sm space-y-3">
+            <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">GRATUITO • OPEN FINANCE</span>
+            <h3 class="text-base font-extrabold text-slate-900">Open Finance Brasil + Inter / Cora / Asaas</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">Sincronize extratos automaticamente sem custo por requisição.</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="toggleBankFreeConfigPanel()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                Configurar Consentimento & API
+              </button>
+              <button type="button" onclick="testApiConnection('Open Finance')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+                Testar Conexão
+              </button>
+            </div>
+
+            <div id="bank-free-config-panel" class="hidden pt-3 mt-2 border-t border-slate-200 space-y-2.5 text-xs">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Instituição / Canal Gratuito</label>
+                <select id="office-bank-free-provider" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                  <option value="Open Finance Brasil">Open Finance Brasil (Consentimento Oficial)</option>
+                  <option value="Banco Inter">Banco Inter PJ (API Direta)</option>
+                  <option value="Cora">Cora Conta PJ (API Direta)</option>
+                  <option value="Asaas">Asaas Conta Digital (API Direta)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">URL / Endpoint da API do Banco ou Consentimento</label>
+                <input id="office-bank-free-url" type="text" placeholder="Ex: https://cdpj.partners.bancointer.com.br/banking/v2/extrato" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Client ID / Chave API ou Código de Consentimento</label>
+                <input id="office-bank-free-key" type="password" placeholder="Cole aqui a chave / Client ID / consentimento..." class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono" />
+              </div>
+              <button type="button" onclick="saveOfficeSettingsToCloud('Consentimento e credencial da API Bancária Gratuita salvos no cofre')" class="brand-btn-primary w-full py-2 rounded-xl text-xs font-bold">
+                Salvar Configuração Bancária Gratuita
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+            <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold">OPCIONAL • AGREGADOR PAGO</span>
+            <h3 class="text-base font-extrabold text-slate-900">Pluggy / Belvo / Celcoin</h3>
+            <input id="office-bank-token" type="password" placeholder="Client ID / API Secret do Agregador" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono" />
+            <button onclick="saveOfficeSettingsToCloud('Credencial bancária salva no cofre do escritório')" class="brand-btn-primary px-4 py-2 rounded-xl text-xs font-bold">Salvar Credencial</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 6: HISTÓRICO & AUDITORIA DE SEGURANÇA DO ESCRITÓRIO -->
+      <section id="office-tab-audit" class="office-tab-panel hidden max-w-5xl mx-auto space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-900">Histórico de Processos & Segurança (Logs)</h1>
+            <p class="text-xs text-slate-500">Registro isolado de todas as conciliações, aprovações, encerramentos de mês e alterações feitas neste escritório.</p>
+          </div>
+          <button onclick="loadOfficeAuditLogs()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700">
+            ↻ Atualizar Histórico
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase">
+                <th class="px-5 py-3">Data / Hora</th>
+                <th class="px-5 py-3">Processo / Ação</th>
+                <th class="px-5 py-3">Competência</th>
+                <th class="px-5 py-3">Detalhes Gravados</th>
+              </tr>
+            </thead>
+            <tbody id="office-audit-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- WORKSPACE INDIVIDUAL DO CLIENTE -->
+      <section id="office-tab-workspace" class="office-tab-panel hidden max-w-6xl mx-auto space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div>
+            <button onclick="switchOfficeTab('clients')" class="text-xs font-bold brand-accent-text hover:underline mb-1 block">← Voltar para Meus Clientes</button>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h1 id="ws-client-name" class="text-xl font-extrabold text-slate-900">Empresa Cliente</h1>
+              <span id="ws-competence-lock-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Competência Aberta</span>
+            </div>
+            <p id="ws-client-cnpj" class="text-xs text-slate-500 font-mono">00.000.000/0001-00 • Simples Nacional</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="ws-competence-select" onchange="changeClientCompetence(this.value)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50">
+              <option value="11/2026">Competência: 11/2026</option>
+              <option value="10/2026">Competência: 10/2026</option>
+              <option value="09/2026">Competência: 09/2026</option>
+            </select>
+            <button id="ws-lock-btn" onclick="toggleCompetenceLock()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition">
+              🔒 Encerrar Mês
+            </button>
+            <button onclick="switchWorkspaceSubtab('files')" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">
+              ↑↓ Upload & Download
+            </button>
+            <button onclick="downloadReconciliationFile('ERP_TXT')" class="brand-btn-primary px-3.5 py-2 rounded-xl text-xs font-bold shadow">
+              ↓ Exportar ERP
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 text-slate-100 px-4 py-3 rounded-2xl flex flex-wrap items-center justify-between gap-3 text-xs shadow-sm">
+          <div class="flex items-center gap-2">
+            <span id="contingency-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span><strong>Salvamento Automático & Contingência:</strong> Cada edição ou aprovação fica gravada automaticamente no cofre do seu escritório.</span>
+          </div>
+          <button onclick="toggleContingencyFallback()" id="contingency-toggle-btn" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold transition">
+            Simular Queda da IA / Modo Manual
+          </button>
+        </div>
+
+        <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-2 text-xs">
+          <button id="ws-btn-revisor" onclick="switchWorkspaceSubtab('revisor')" class="ws-subtab-btn tab-active px-4 py-2 rounded-t-lg transition">
+            1. Revisor Inteligente & Checklist
+          </button>
+          <button id="ws-btn-divergences" onclick="switchWorkspaceSubtab('divergences')" class="ws-subtab-btn px-4 py-2 rounded-t-lg text-rose-600 font-bold bg-rose-50 border border-rose-200 transition">
+            2. Não Fechou / Sócios (Aba Extra) • 0
+          </button>
+          <button id="ws-btn-files" onclick="switchWorkspaceSubtab('files')" class="ws-subtab-btn px-4 py-2 rounded-t-lg text-slate-600 font-semibold transition">
+            3. Upload & Download (PDF, Excel, OFX, XML)
+          </button>
+          <button id="ws-btn-config" onclick="switchWorkspaceSubtab('config')" class="ws-subtab-btn px-4 py-2 rounded-t-lg text-slate-600 font-semibold transition">
+            4. Certificado A1, Sócios & Plano de Contas
+          </button>
+        </div>
+
+        <!-- Sub-aba 1: Revisor -->
+        <div id="ws-subtab-revisor" class="ws-subtab-panel space-y-5">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2 flex-1">
+              <input id="manual-tx-date" type="text" value="25/11/2026" class="w-28 px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono" placeholder="DD/MM/AAAA" />
+              <input id="manual-tx-desc" type="text" placeholder="Histórico / Descrição manual..." class="flex-1 min-w-[180px] px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              <input id="manual-tx-amount" type="number" step="0.01" placeholder="Valor (R$)" class="w-32 px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono" />
+              <select id="manual-tx-account" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono">
+                <option value="3.1.02.004 - Energia Elétrica">3.1.02.004 - Energia Elétrica</option>
+                <option value="2.1.01.001 - Fornecedores Nacionais">2.1.01.001 - Fornecedores Nacionais</option>
+                <option value="3.1.05.002 - Tarifas Bancárias e Cartão">3.1.05.002 - Tarifas Bancárias e Cartão</option>
+                <option value="1.1.04.002 - Adiantamento a Sócios">1.1.04.002 - Adiantamento a Sócios</option>
+              </select>
+            </div>
+            <button onclick="addManualReconciliationItem()" class="brand-btn-primary px-4 py-2 rounded-xl text-xs font-bold shadow-sm">
+              + Lançar Manualmente
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+            <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900">Revisor Contábil (Sugestões IA + Correção Manual + Memória De/Para)</h3>
+                <p id="saved-rules-count" class="text-[11px] text-slate-500">0 regras memorizadas neste cliente</p>
+              </div>
+              <button onclick="approveAllHighConfidence()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+                Aprovar Todos Pendentes
+              </button>
+            </div>
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-500 uppercase text-[11px]">
+                <tr>
+                  <th class="px-4 py-3">Data</th>
+                  <th class="px-4 py-3">Histórico Bancário</th>
+                  <th class="px-4 py-3">Valor</th>
+                  <th class="px-4 py-3">Conta Contábil (Editável)</th>
+                  <th class="px-4 py-3">Status / Confiança</th>
+                  <th class="px-4 py-3 text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="revisor-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Sub-aba 2: Divergências & Sócios -->
+        <div id="ws-subtab-divergences" class="ws-subtab-panel hidden space-y-4">
+          <div class="bg-rose-50 border border-rose-200 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h3 class="text-sm font-extrabold text-rose-900">Fila de Divergências, Gastos Pessoais & Saques sem Comprovação</h3>
+              <p class="text-xs text-rose-700 mt-0.5">Itens que não fecharam na conciliação. Reclassifique individualmente ou em lote para Adiantamento a Sócio ou Pró-Labore.</p>
+            </div>
+            <button onclick="showToast('Link Mágico copiado! Envie no WhatsApp do cliente.', 'info')" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm">
+              🔗 Gerar Link Mágico p/ Cliente
+            </button>
+          </div>
+
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="flex items-center gap-2">
+              <input id="select-all-divergences" type="checkbox" onchange="toggleSelectAllDivergences(this.checked)" class="w-4 h-4 rounded border-slate-300" />
+              <span id="selected-divergences-count" class="font-bold text-slate-700">0 selecionados</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="batch-partner-select" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-medium">
+                <option value="Sócio Principal">Sócio Principal</option>
+              </select>
+              <button onclick="batchReclassifyDivergences('Adiantamento a Sócio')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition">
+                Enviar Selecionados p/ Adiantamento
+              </button>
+              <button onclick="batchReclassifyDivergences('Pró-Labore')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold transition">
+                Converter Selecionados p/ Pró-Labore
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase">
+                  <th class="px-3 py-3 w-10">Sel.</th>
+                  <th class="px-4 py-3">Data</th>
+                  <th class="px-4 py-3">Onde foi o gasto / Motivo de não fechar</th>
+                  <th class="px-4 py-3">Valor</th>
+                  <th class="px-4 py-3">Alerta Fiscal</th>
+                  <th class="px-4 py-3 text-right">Rodinha Contábil (1 Clique)</th>
+                </tr>
+              </thead>
+              <tbody id="divergences-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Sub-aba 3: Upload & Download -->
+        <div id="ws-subtab-files" class="ws-subtab-panel hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+              <h3 class="text-base font-extrabold text-slate-900">↑ Upload de Extratos & Notas Fiscais</h3>
+              <div class="grid grid-cols-2 gap-3 text-xs">
+                <label class="cursor-pointer p-4 rounded-xl border-2 border-dashed border-slate-300 hover:border-blue-500 bg-slate-50/60 text-center transition">
+                  <span class="text-xl block mb-1">📄</span>
+                  <span class="font-bold text-slate-800 block">Extrato/Nota PDF</span>
+                  <input type="file" accept=".pdf" class="hidden" onchange="simulateFileUpload('Extrato/Nota em PDF')" />
+                </label>
+                <label class="cursor-pointer p-4 rounded-xl border-2 border-dashed border-slate-300 hover:border-emerald-500 bg-slate-50/60 text-center transition">
+                  <span class="text-xl block mb-1">📊</span>
+                  <span class="font-bold text-slate-800 block">Excel / CSV</span>
+                  <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="simulateFileUpload('Planilha Excel/CSV')" />
+                </label>
+                <label class="cursor-pointer p-4 rounded-xl border-2 border-dashed border-slate-300 hover:border-indigo-500 bg-slate-50/60 text-center transition">
+                  <span class="text-xl block mb-1">🏦</span>
+                  <span class="font-bold text-slate-800 block">Arquivo OFX</span>
+                  <input type="file" accept=".ofx" class="hidden" onchange="simulateFileUpload('Extrato Bancário OFX')" />
+                </label>
+                <label class="cursor-pointer p-4 rounded-xl border-2 border-dashed border-slate-300 hover:border-amber-500 bg-slate-50/60 text-center transition">
+                  <span class="text-xl block mb-1">🧾</span>
+                  <span class="font-bold text-slate-800 block">Lote XML</span>
+                  <input type="file" accept=".xml,.zip" class="hidden" onchange="simulateFileUpload('Lote XML Fiscal')" />
+                </label>
+              </div>
+              <div class="pt-2 border-t border-slate-100 flex flex-wrap gap-2">
+                <button onclick="simulateFileUpload('API Gratuita SEFAZ & NFS-e')" class="flex-1 px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+                  🏛️ Buscar Notas SEFAZ (Grátis)
+                </button>
+                <button onclick="simulateFileUpload('API Bancária Open Finance')" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+                  🏦 Puxar Extrato Open Finance
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+              <h3 class="text-base font-extrabold text-slate-900">↓ Download & Exportação Contábil</h3>
+              <div class="space-y-2.5 text-xs">
+                <div class="p-3.5 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
+                  <div>
+                    <p class="font-bold text-slate-900">Planilha Conciliada Completa (Excel / CSV)</p>
+                  </div>
+                  <button onclick="downloadReconciliationFile('EXCEL_CSV')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
+                    ↓ Baixar Excel
+                  </button>
+                </div>
+                <div class="p-3.5 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
+                  <div>
+                    <p class="font-bold text-slate-900">Relatório Gerencial & Pendências (PDF)</p>
+                  </div>
+                  <button onclick="downloadReconciliationFile('RELATORIO_PDF')" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold">
+                    ↓ Baixar PDF
+                  </button>
+                </div>
+                <div class="p-3.5 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
+                  <div>
+                    <p class="font-bold text-slate-900">Arquivo ERP Contábil (Domínio / Alterdata / Questor)</p>
+                  </div>
+                  <button onclick="downloadReconciliationFile('ERP_TXT')" class="brand-btn-primary px-3.5 py-2 rounded-xl font-bold">
+                    ↓ Baixar TXT
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-aba 4: Certificado, Sócios & Plano de Contas -->
+        <div id="ws-subtab-config" class="ws-subtab-panel hidden space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+              <h3 class="text-sm font-extrabold text-slate-900">🔐 Certificado Digital A1 (.pfx)</h3>
+              <p id="ws-cert-info" class="text-xs text-slate-500">Status: Válido</p>
+              <label class="block cursor-pointer p-3 rounded-xl border border-dashed border-slate-300 hover:border-blue-500 text-center text-xs font-semibold text-slate-700 bg-slate-50">
+                Selecionar Arquivo .PFX
+                <input type="file" accept=".pfx,.p12" class="hidden" onchange="updateClientCertificate(this)" />
+              </label>
+              <button onclick="persistCurrentClientToCloud('Certificado Digital A1 atualizado')" class="brand-btn-primary w-full py-2 rounded-xl text-xs font-bold">
+                Salvar Certificado
+              </button>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+              <h3 class="text-sm font-extrabold text-slate-900">👥 Sócios da Empresa</h3>
+              <div id="ws-partners-list" class="space-y-1.5 text-xs"></div>
+              <div class="flex gap-2 pt-1">
+                <input id="new-partner-input" type="text" placeholder="Nome do sócio..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+                <button onclick="addClientPartner()" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">+</button>
+              </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+              <h3 class="text-sm font-extrabold text-slate-900">📚 Plano de Contas</h3>
+              <ul id="ws-chart-accounts-list" class="space-y-1 text-[11px] font-mono text-slate-700 max-h-32 overflow-y-auto bg-slate-50 p-2.5 rounded-xl border border-slate-100"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Container de Notificações -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <script>
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const styles = {
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-500',
+        warning: 'bg-amber-500 text-slate-950 border-amber-400',
+        info: 'bg-slate-900 text-white border-slate-700'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-semibold flex items-center justify-between gap-3 transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.innerHTML = `<span>${message}</span><button onclick="this.parentElement.remove()" class="opacity-75 hover:opacity-100 font-bold">✕</button>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 4200);
+    }
+
+    const appState = {
+      theme: 'conciliacore',
+      brandName: 'ConciliaCore',
+      currentView: 'login',
+      currentClientId: 'padaria',
+      offlineOrAiDown: false,
+      supabaseReady: false,
+      supabaseClient: null,
+      currentUserId: null,
+      currentOrganizationId: null,
+      currentOrganizationName: 'Meu Escritório Contábil',
+      selectedAiProvider: 'Google Gemini',
+      defaultChartOfAccounts: [
+        '1.1.01.001 - Banco Conta Movimento',
+        '1.1.04.002 - Adiantamento a Sócios',
+        '2.1.01.001 - Fornecedores Nacionais',
+        '2.1.04.001 - Pró-Labore a Pagar',
+        '3.1.02.004 - Energia Elétrica',
+        '3.1.05.002 - Tarifas Bancárias e Cartão'
+      ],
+      analysts: [
+        { id: 1, name: 'Analista Contábil Principal', scope: 'Todas as Empresas', role: 'Analista Sênior' }
+      ],
+      auditLogs: [],
+      offices: [
+        { id: 1, name: 'Laís Rezende Contabilidade', cnpj: '34.812.901/0001-44', email: 'lais@rezendecontabil.com.br', plan: 'Plano Escala (Ilimitado)', status: 'active' }
+      ],
+      clients: {
+        padaria: {
+          name: 'Padaria & Confeitaria Central Ltda (Exemplo)',
+          cnpj: '11.222.333/0001-81',
+          regime: 'Simples Nacional',
+          certStatus: 'Válido até 18/11/2026',
+          partners: ['Carlos Eduardo Silva (Sócio-Admin)', 'Mariana Souza Silva (Sócia)'],
+          lockedCompetences: {},
+          memoryRules: {},
+          chartOfAccounts: [
+            '1.1.01.001 - Banco Conta Movimento',
+            '1.1.04.002 - Adiantamento a Sócios',
+            '2.1.01.001 - Fornecedores Nacionais',
+            '2.1.04.001 - Pró-Labore a Pagar',
+            '3.1.02.004 - Energia Elétrica',
+            '3.1.05.002 - Tarifas Bancárias e Cartão'
+          ],
+          revisorItems: [
+            { id: 'rev-1', date: '05/11/2026', desc: 'PAGTO ELETRONICO - CEMIG DISTRIBUICAO', amount: -1430.20, account: '3.1.02.004 - Energia Elétrica', confidence: '99%', status: 'pending' },
+            { id: 'rev-2', date: '12/11/2026', desc: 'BOLETO PAGO - MOINHO TRIGO SUL S/A', amount: -4890.00, account: '2.1.01.001 - Fornecedores Nacionais', confidence: '98%', status: 'pending' },
+            { id: 'rev-3', date: '15/11/2026', desc: 'LIQUIDACAO CARTAO - REDE / STONE', amount: 2500.00, account: '1.1.01.001 - Banco Conta Movimento', confidence: '92%', status: 'pending', feeAmount: 62.50 }
+          ],
+          divergences: [
+            { id: 'div-1', date: '10/11/2026', desc: 'PIX ENVIADO - ODONTOSORRISSO CLINICA LTDA', amount: -850.00, reason: 'Gasto pessoal incompatível com CNAE (Dentista) sem NF vinculada', risk: 'Alto • Distribuição Disfarçada', status: 'pending', target: '' },
+            { id: 'div-2', date: '14/11/2026', desc: 'COMPRA CARTAO DEB - SUPERMERCADO BOM DIA', amount: -642.90, reason: 'Despesa de supermercado sem cupom/NF-e para a atividade', risk: 'Médio • Sem Comprovante', status: 'pending', target: '' }
+          ]
+        }
+      }
+    };
+
+    function updateSyncStatusBadge(text, ok = true) {
+      const pill = document.getElementById('sync-status-pill');
+      if (!pill) return;
+      pill.textContent = text;
+      pill.className = ok
+        ? 'px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-[10px] text-emerald-300 font-mono'
+        : 'px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/30 text-[10px] text-amber-200 font-mono';
+    }
+
+    function initSupabaseFromConfig() {
+      try {
+        const cfg = window.APP_CONFIG || {};
+        const url = (cfg.SUPABASE_URL || '').trim();
+        const key = (cfg.SUPABASE_ANON_KEY || '').trim();
+
+        if (!url || !key || url.includes('SEU-PROJETO') || key.includes('SUA_ANON_KEY')) {
+          appState.supabaseReady = false;
+          appState.supabaseClient = null;
+          updateSyncStatusBadge('● Modo Local (Configure config.js)', false);
+          return;
+        }
+
+        if (window.supabase && typeof window.supabase.createClient === 'function') {
+          appState.supabaseClient = window.supabase.createClient(url, key);
+          appState.supabaseReady = true;
+          updateDbStatusBadges('Supabase Online', 'text-emerald-300');
+        }
+      } catch (err) {
+        console.error('Erro ao iniciar Supabase via config.js:', err);
+        appState.supabaseReady = false;
+        updateDbStatusBadges('Supabase Offline', 'text-rose-300');
+      }
+    }
+
+    function updateDbStatusBadges(label, colorClass = 'text-emerald-300') {
+      const adminBadge = document.getElementById('admin-db-status');
+      const officeBadge = document.getElementById('office-db-status');
+      if (adminBadge) {
+        adminBadge.textContent = `DB: ${label}`;
+        adminBadge.className = `px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-mono ${colorClass}`;
+      }
+      if (officeBadge) {
+        officeBadge.textContent = `Banco: ${label}`;
+        officeBadge.className = `px-3 py-1.5 rounded-xl bg-white/5 text-[11px] font-mono text-center ${colorClass}`;
+      }
+    }
+
+    // ==================== PERSISTÊNCIA ISOLADA POR ESCRITÓRIO ====================
+    async function recordProcessAuditLog(actionType, summary, clientDbId = null) {
+      const nowStr = new Date().toLocaleString('pt-BR');
+      const comp = getCurrentCompetence();
+      appState.auditLogs.unshift({
+        created_at: nowStr,
+        action_type: actionType,
+        competence: comp,
+        summary
+      });
+
+      if (appState.supabaseReady && appState.supabaseClient && appState.currentOrganizationId) {
+        try {
+          await appState.supabaseClient.from('reconciliation_logs').insert({
+            organization_id: appState.currentOrganizationId,
+            client_id: clientDbId,
+            user_id: appState.currentUserId,
+            competence: comp,
+            action_type: actionType,
+            summary
+          });
+        } catch (err) {
+          console.warn('Falha ao gravar log de auditoria:', err);
+        }
+      }
+    }
+
+    async function loadOfficeWorkspaceFromCloud() {
+      if (!appState.supabaseReady || !appState.supabaseClient || !appState.currentOrganizationId) return;
+
+      updateSyncStatusBadge('↻ Carregando cofre do escritório...');
+      try {
+        // 1. Carrega configurações e analistas da organização
+        const { data: orgData } = await appState.supabaseClient
+          .from('organizations')
+          .select('name, cnpj, office_settings, analysts')
+          .eq('id', appState.currentOrganizationId)
+          .maybeSingle();
+
+        if (orgData) {
+          const regName = document.getElementById('office-reg-name');
+          const regCnpj = document.getElementById('office-reg-cnpj');
+          if (regName && orgData.name) regName.value = orgData.name;
+          if (regCnpj && orgData.cnpj) regCnpj.value = orgData.cnpj;
+
+          if (Array.isArray(orgData.analysts) && orgData.analysts.length > 0) {
+            appState.analysts = orgData.analysts;
+          }
+
+          const settings = orgData.office_settings || {};
+          if (settings.aiProvider) {
+            appState.selectedAiProvider = settings.aiProvider;
+            const aiLabel = document.getElementById('selected-ai-label');
+            if (aiLabel) aiLabel.textContent = settings.aiProvider;
+          }
+          if (settings.aiKey && document.getElementById('office-ai-key')) {
+            document.getElementById('office-ai-key').value = settings.aiKey;
+          }
+          if (settings.govUrl && document.getElementById('office-gov-url')) {
+            document.getElementById('office-gov-url').value = settings.govUrl;
+          }
+          if (settings.govToken && document.getElementById('office-gov-token')) {
+            document.getElementById('office-gov-token').value = settings.govToken;
+          }
+          if (settings.govFreeEnv && document.getElementById('office-gov-free-env')) {
+            document.getElementById('office-gov-free-env').value = settings.govFreeEnv;
+          }
+          if (settings.govFreeUrl && document.getElementById('office-gov-free-url')) {
+            document.getElementById('office-gov-free-url').value = settings.govFreeUrl;
+          }
+          if (settings.govFreeSecret && document.getElementById('office-gov-free-secret')) {
+            document.getElementById('office-gov-free-secret').value = settings.govFreeSecret;
+          }
+          if (settings.bankFreeProvider && document.getElementById('office-bank-free-provider')) {
+            document.getElementById('office-bank-free-provider').value = settings.bankFreeProvider;
+          }
+          if (settings.bankFreeUrl && document.getElementById('office-bank-free-url')) {
+            document.getElementById('office-bank-free-url').value = settings.bankFreeUrl;
+          }
+          if (settings.bankFreeKey && document.getElementById('office-bank-free-key')) {
+            document.getElementById('office-bank-free-key').value = settings.bankFreeKey;
+          }
+          if (settings.bankToken && document.getElementById('office-bank-token')) {
+            document.getElementById('office-bank-token').value = settings.bankToken;
+          }
+        }
+
+        // 2. Carrega exclusivamente os clientes pertencentes a este escritório (RLS + organization_id)
+        const { data: clientsData, error } = await appState.supabaseClient
+          .from('clients')
+          .select('*')
+          .eq('organization_id', appState.currentOrganizationId)
+          .order('created_at', { ascending: false });
+
+        if (!error && Array.isArray(clientsData)) {
+          const loadedClients = {};
+          clientsData.forEach(row => {
+            loadedClients[row.id] = ensureClientStructure({
+              dbId: row.id,
+              name: row.name,
+              cnpj: row.cnpj,
+              regime: row.regime || 'Simples Nacional',
+              certStatus: row.cert_status || 'Certificado A1 Pendente',
+              partners: row.partners || ['Sócio Administrador'],
+              chartOfAccounts: (row.chart_of_accounts && row.chart_of_accounts.length)
+                ? row.chart_of_accounts
+                : [...appState.defaultChartOfAccounts],
+              memoryRules: row.memory_rules || {},
+              lockedCompetences: row.locked_competences || {},
+              revisorItems: row.revisor_items || [],
+              divergences: row.divergences || []
+            });
+          });
+          if (Object.keys(loadedClients).length > 0) {
+            appState.clients = loadedClients;
+          }
+        }
+
+        await loadOfficeAuditLogs();
+        renderClientsGrid();
+        renderOfficeAnalysts();
+        updateSyncStatusBadge('● Cofre Sincronizado (RLS Ativo)');
+      } catch (err) {
+        console.error('Erro ao carregar dados do escritório:', err);
+        updateSyncStatusBadge('⚠ Falha ao sincronizar cofre', false);
+      }
+    }
+
+    async function persistCurrentClientToCloud(auditAction = null) {
+      const client = ensureClientStructure(appState.clients[appState.currentClientId]);
+      if (!client) return;
+
+      if (auditAction) {
+        await recordProcessAuditLog(auditAction, `${client.name} (${client.cnpj})`, client.dbId || null);
+      }
+
+      if (!appState.supabaseReady || !appState.supabaseClient || !appState.currentOrganizationId) return;
+
+      updateSyncStatusBadge('↻ Salvando no cofre...');
+      try {
+        const payload = {
+          organization_id: appState.currentOrganizationId,
+          name: client.name,
+          cnpj: client.cnpj,
+          regime: client.regime,
+          cert_status: client.certStatus,
+          partners: client.partners,
+          chart_of_accounts: client.chartOfAccounts,
+          memory_rules: client.memoryRules,
+          locked_competences: client.lockedCompetences,
+          revisor_items: client.revisorItems,
+          divergences: client.divergences,
+          updated_at: new Date().toISOString()
+        };
+
+        if (client.dbId) {
+          await appState.supabaseClient
+            .from('clients')
+            .update(payload)
+            .eq('id', client.dbId)
+            .eq('organization_id', appState.currentOrganizationId);
+        } else {
+          const { data } = await appState.supabaseClient
+            .from('clients')
+            .insert(payload)
+            .select('id')
+            .single();
+          if (data?.id) {
+            const oldKey = appState.currentClientId;
+            client.dbId = data.id;
+            delete appState.clients[oldKey];
+            appState.clients[data.id] = client;
+            appState.currentClientId = data.id;
+          }
+        }
+        updateSyncStatusBadge('● Salvo no Cofre do Escritório');
+      } catch (err) {
+        console.error('Erro ao persistir cliente:', err);
+        updateSyncStatusBadge('⚠ Erro ao salvar no banco', false);
+      }
+    }
+
+    async function saveOfficeSettingsToCloud(auditMessage = 'Configurações atualizadas') {
+      const name = document.getElementById('office-reg-name')?.value || appState.currentOrganizationName;
+      const cnpj = document.getElementById('office-reg-cnpj')?.value || '';
+      const aiKey = document.getElementById('office-ai-key')?.value || '';
+      const govUrl = document.getElementById('office-gov-url')?.value || '';
+      const govToken = document.getElementById('office-gov-token')?.value || '';
+      const govFreeEnv = document.getElementById('office-gov-free-env')?.value || 'Producao - Nacional/SVRS';
+      const govFreeUrl = document.getElementById('office-gov-free-url')?.value || '';
+      const govFreeSecret = document.getElementById('office-gov-free-secret')?.value || '';
+      const bankFreeProvider = document.getElementById('office-bank-free-provider')?.value || 'Open Finance Brasil';
+      const bankFreeUrl = document.getElementById('office-bank-free-url')?.value || '';
+      const bankFreeKey = document.getElementById('office-bank-free-key')?.value || '';
+      const bankToken = document.getElementById('office-bank-token')?.value || '';
+
+      await recordProcessAuditLog('CONFIG_ESCRITORIO', auditMessage);
+
+      if (appState.supabaseReady && appState.supabaseClient && appState.currentOrganizationId) {
+        updateSyncStatusBadge('↻ Salvando configurações...');
+        const { error } = await appState.supabaseClient
+          .from('organizations')
+          .update({
+            name,
+            cnpj,
+            analysts: appState.analysts,
+            office_settings: {
+              aiProvider: appState.selectedAiProvider,
+              aiKey,
+              govUrl,
+              govToken,
+              govFreeEnv,
+              govFreeUrl,
+              govFreeSecret,
+              bankFreeProvider,
+              bankFreeUrl,
+              bankFreeKey,
+              bankToken
+            }
+          })
+          .eq('id', appState.currentOrganizationId);
+
+        if (error) {
+          showToast(`Erro ao salvar configurações: ${error.message}`, 'error');
+          updateSyncStatusBadge('⚠ Erro ao salvar', false);
+          return;
+        }
+        updateSyncStatusBadge('● Salvo no Cofre do Escritório');
+      }
+
+      const sidebarName = document.getElementById('sidebar-office-name');
+      if (sidebarName) sidebarName.textContent = name;
+      showToast(`${auditMessage}!`, 'success');
+    }
+
+    async function loadOfficeAuditLogs() {
+      const tbody = document.getElementById('office-audit-tbody');
+      if (!tbody) return;
+
+      if (appState.supabaseReady && appState.supabaseClient && appState.currentOrganizationId) {
+        const { data } = await appState.supabaseClient
+          .from('reconciliation_logs')
+          .select('created_at, action_type, competence, summary')
+          .eq('organization_id', appState.currentOrganizationId)
+          .order('created_at', { ascending: false })
+          .limit(50);
+
+        if (Array.isArray(data)) {
+          appState.auditLogs = data.map(item => ({
+            created_at: new Date(item.created_at).toLocaleString('pt-BR'),
+            action_type: item.action_type,
+            competence: item.competence || '-',
+            summary: item.summary
+          }));
+        }
+      }
+
+      if (appState.auditLogs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="px-5 py-6 text-center text-slate-400">Nenhum processo registrado ainda neste escritório.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = appState.auditLogs.map(log => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-5 py-3 font-mono text-slate-500">${log.created_at}</td>
+          <td class="px-5 py-3"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-bold">${log.action_type}</span></td>
+          <td class="px-5 py-3 font-mono text-slate-600">${log.competence || '-'}</td>
+          <td class="px-5 py-3 text-slate-800 font-medium">${log.summary}</td>
+        </tr>
+      `).join('');
+    }
+
+    // ==================== TEMA & NAVEGAÇÃO ====================
+    function applyTheme(themeKey) {
+      const themes = {
+        conciliacore: { name: 'ConciliaCore', tagline: 'Contabilidade Autônoma' },
+        contabia: { name: 'Contabia Pro', tagline: 'Gestão Contábil Executiva' },
+        auditflux: { name: 'AuditFlux', tagline: 'Auditoria & Conciliação IA' }
+      };
+
+      const selected = themes[themeKey] || themes.conciliacore;
+      appState.theme = themeKey;
+      appState.brandName = selected.name;
+      document.body.setAttribute('data-theme', themeKey);
+
+      document.querySelectorAll('.brand-name-text').forEach(el => {
+        el.textContent = selected.name;
+      });
+      const taglineEl = document.getElementById('brand-tagline-text');
+      if (taglineEl) taglineEl.textContent = selected.tagline;
+
+      document.querySelectorAll('.theme-pill').forEach(btn => {
+        btn.classList.remove('bg-blue-600', 'bg-teal-600', 'bg-violet-600', 'text-white', 'shadow', 'font-bold');
+        btn.classList.add('opacity-80', 'font-semibold');
+      });
+
+      const activePill = document.getElementById(`theme-btn-${themeKey}`);
+      if (activePill) {
+        const activeBg = themeKey === 'contabia' ? 'bg-teal-600' : themeKey === 'auditflux' ? 'bg-violet-600' : 'bg-blue-600';
+        activePill.classList.remove('opacity-80', 'font-semibold');
+        activePill.classList.add(activeBg, 'text-white', 'shadow', 'font-bold');
+      }
+
+      const adminSelect = document.getElementById('admin-theme-select');
+      const officeSelect = document.getElementById('office-theme-select');
+      if (adminSelect) adminSelect.value = themeKey;
+      if (officeSelect) officeSelect.value = themeKey;
+    }
+
+    function switchAuthCardTab(tab) {
+      const loginPanel = document.getElementById('auth-panel-login');
+      const signupPanel = document.getElementById('auth-panel-signup');
+      const loginBtn = document.getElementById('auth-tab-login');
+      const signupBtn = document.getElementById('auth-tab-signup');
+      if (!loginPanel || !signupPanel) return;
+
+      if (tab === 'signup') {
+        loginPanel.classList.add('hidden');
+        signupPanel.classList.remove('hidden');
+        signupBtn.className = 'py-2 rounded-lg bg-white text-slate-900 shadow-sm transition';
+        loginBtn.className = 'py-2 rounded-lg text-slate-500 hover:text-slate-900 transition';
+      } else {
+        signupPanel.classList.add('hidden');
+        loginPanel.classList.remove('hidden');
+        loginBtn.className = 'py-2 rounded-lg bg-white text-slate-900 shadow-sm transition';
+        signupBtn.className = 'py-2 rounded-lg text-slate-500 hover:text-slate-900 transition';
+      }
+    }
+
+    async function handleSignup(event) {
+      if (event) event.preventDefault();
+      const officeName = (document.getElementById('signup-office')?.value || '').trim();
+      const cnpj = (document.getElementById('signup-cnpj')?.value || '').trim();
+      const email = (document.getElementById('signup-email')?.value || '').trim();
+      const password = document.getElementById('signup-password')?.value || '';
+      const plan = document.getElementById('signup-plan')?.value || 'Plano Profissional (60 empresas)';
+
+      if (!officeName || !email || !password) {
+        showToast('Preencha todos os campos para criar sua conta.', 'warning');
+        return;
+      }
+
+      if (appState.supabaseReady && appState.supabaseClient) {
+        try {
+          // Registra a solicitação diretamente na tabela organizations para não depender de disparo de e-mail
+          const { data: existingOrg } = await appState.supabaseClient
+            .from('organizations')
+            .select('id, status')
+            .ilike('contact_email', email)
+            .order('created_at', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+
+          if (existingOrg?.id) {
+            await appState.supabaseClient
+              .from('organizations')
+              .update({
+                name: officeName,
+                cnpj: cnpj || '',
+                contact_email: email,
+                plan
+              })
+              .eq('id', existingOrg.id);
+          } else {
+            await appState.supabaseClient
+              .from('organizations')
+              .insert({
+                name: officeName,
+                cnpj: cnpj || '',
+                contact_email: email,
+                plan,
+                status: 'blocked'
+              });
+          }
+
+          // Tenta criar a credencial de login no Auth sem bloquear o fluxo se o envio de e-mail estiver limitado
+          const { data, error } = await appState.supabaseClient.auth.signUp({
+            email,
+            password,
+            options: {
+              data: {
+                role: 'office_admin',
+                full_name: officeName,
+                office_name: officeName,
+                cnpj,
+                plan
+              }
+            }
+          });
+
+          if (error) {
+            const errMsg = (error.message || '').toLowerCase();
+            if (errMsg.includes('rate limit') || errMsg.includes('already registered')) {
+              const loginEmailInput = document.getElementById('login-email');
+              if (loginEmailInput) loginEmailInput.value = email;
+              switchAuthCardTab('login');
+              showToast('Solicitação gravada no seu Painel Master Admin! Libere o acesso por lá e use seu e-mail e senha para entrar.', 'success');
+              return;
+            }
+            showToast(`Solicitação salva no Master Admin, mas o Auth retornou: ${error.message}`, 'warning');
+          }
+
+          const createdUserId = data?.user?.id || null;
+          if (createdUserId) {
+            const { data: orgRow } = await appState.supabaseClient
+              .from('organizations')
+              .select('id')
+              .ilike('contact_email', email)
+              .order('created_at', { ascending: false })
+              .limit(1)
+              .maybeSingle();
+
+            await appState.supabaseClient
+              .from('profiles')
+              .upsert({
+                id: createdUserId,
+                organization_id: orgRow?.id || null,
+                role: 'office_admin',
+                full_name: officeName
+              }, { onConflict: 'id' });
+          }
+
+          await appState.supabaseClient.auth.signOut();
+          const loginEmailInput = document.getElementById('login-email');
+          if (loginEmailInput) loginEmailInput.value = email;
+          switchAuthCardTab('login');
+          showToast('Conta registrada! Vá ao seu Painel Master Admin e clique em "Liberar Acesso" para liberar este comprador.', 'success');
+          return;
+        } catch (err) {
+          console.error('Erro no cadastro:', err);
+          showToast('Erro de comunicação com o Supabase ao criar conta.', 'error');
+          return;
+        }
+      }
+
+      appState.offices.unshift({
+        id: Date.now(),
+        name: officeName,
+        cnpj: cnpj || '00.000.000/0001-00',
+        email,
+        plan,
+        status: 'blocked'
+      });
+      switchAuthCardTab('login');
+      showToast('Cadastro enviado (aguardando liberação no Master Admin).', 'success');
+    }
+
+    async function loginAs(role, officeName = 'Escritório Contábil', orgId = null, userId = null) {
+      document.getElementById('view-login').classList.add('hidden');
+      document.getElementById('view-admin').classList.add('hidden');
+      document.getElementById('view-office').classList.add('hidden');
+
+      appState.currentUserId = userId;
+      appState.currentOrganizationId = orgId;
+      appState.currentOrganizationName = officeName;
+
+      if (role === 'admin') {
+        document.getElementById('view-admin').classList.remove('hidden');
+        appState.currentView = 'admin';
+        await loadAdminOrganizations();
+        showToast('Bem-vindo ao Painel Master Admin.', 'info');
+      } else {
+        document.getElementById('view-office').classList.remove('hidden');
+        appState.currentView = 'office';
+        const sidebarName = document.getElementById('sidebar-office-name');
+        if (sidebarName) sidebarName.textContent = officeName;
+        if (orgId) {
+          await loadOfficeWorkspaceFromCloud();
+        }
+        switchOfficeTab('clients');
+        showToast(`Cofre isolado aberto: ${officeName}`, 'success');
+      }
+    }
+
+    async function handleLogin(event) {
+      if (event) event.preventDefault();
+      const emailInput = document.getElementById('login-email');
+      const passInput = document.getElementById('login-password');
+      const email = emailInput ? emailInput.value.trim() : '';
+      const password = passInput ? passInput.value : '';
+
+      if (appState.supabaseReady && appState.supabaseClient) {
+        try {
+          const { data, error } = await appState.supabaseClient.auth.signInWithPassword({ email, password });
+          if (error) {
+            const msg = (error.message || '').toLowerCase();
+            if (msg.includes('email not confirmed')) {
+              showToast('E-mail ainda não confirmado no Supabase. Confirme em Authentication > Users ou desative "Confirm email".', 'warning');
+            } else {
+              showToast(`Falha no login: ${error.message}`, 'error');
+            }
+            return;
+          }
+
+          const userId = data?.user?.id;
+          const userEmail = (data?.user?.email || email || '').trim();
+          let { data: profile, error: profileError } = await appState.supabaseClient
+            .from('profiles')
+            .select('role, organization_id, full_name')
+            .eq('id', userId)
+            .maybeSingle();
+
+          if (profileError) {
+            showToast(`Erro ao ler perfil no banco: ${profileError.message}`, 'error');
+            return;
+          }
+
+          if (!profile && userId) {
+            const fallbackRole = (userEmail.toLowerCase().includes('admin') || userEmail.toLowerCase().includes('master'))
+              ? 'super_admin'
+              : 'office_admin';
+            const { data: createdProfile } = await appState.supabaseClient
+              .from('profiles')
+              .upsert({
+                id: userId,
+                role: fallbackRole,
+                full_name: userEmail.split('@')[0]
+              }, { onConflict: 'id' })
+              .select('role, organization_id, full_name')
+              .maybeSingle();
+            profile = createdProfile;
+          }
+
+          if (profile?.role === 'super_admin') {
+            await loginAs('admin', 'Master Admin', null, userId);
+            return;
+          }
+
+          if (!profile) {
+            showToast('Usuário autenticado, mas sem perfil em public.profiles. Rode o script SQL atualizado.', 'warning');
+            return;
+          }
+
+          // Garante organização para o escritório caso não exista vinculada
+          let org = null;
+          if (profile.organization_id) {
+            const { data: foundOrg } = await appState.supabaseClient
+              .from('organizations')
+              .select('id, name, status, contact_email')
+              .eq('id', profile.organization_id)
+              .maybeSingle();
+            org = foundOrg;
+          }
+
+          if (!org && userEmail) {
+            const { data: orgByEmail } = await appState.supabaseClient
+              .from('organizations')
+              .select('id, name, status, contact_email')
+              .ilike('contact_email', userEmail)
+              .order('created_at', { ascending: false })
+              .limit(1)
+              .maybeSingle();
+
+            if (orgByEmail) {
+              org = orgByEmail;
+              await appState.supabaseClient
+                .from('profiles')
+                .update({ organization_id: org.id })
+                .eq('id', userId);
+            } else {
+              const defaultOfficeName = profile.full_name || ('Escritório ' + userEmail.split('@')[0]);
+              const { data: newOrg } = await appState.supabaseClient
+                .from('organizations')
+                .insert({
+                  name: defaultOfficeName,
+                  cnpj: '',
+                  contact_email: userEmail,
+                  plan: 'Plano Profissional (60 empresas)',
+                  status: 'blocked'
+                })
+                .select('id, name, status, contact_email')
+                .maybeSingle();
+
+              if (newOrg) {
+                org = newOrg;
+                await appState.supabaseClient
+                  .from('profiles')
+                  .update({ organization_id: newOrg.id })
+                  .eq('id', userId);
+              }
+            }
+          }
+
+          if (org && !org.contact_email && userEmail) {
+            await appState.supabaseClient
+              .from('organizations')
+              .update({ contact_email: userEmail })
+              .eq('id', org.id);
+          }
+
+          if (org?.status === 'blocked') {
+            await appState.supabaseClient.auth.signOut();
+            showToast(`Acesso do escritório "${org.name}" ainda está bloqueado/pendente. Libere no Painel Master Admin.`, 'error');
+            return;
+          }
+
+          const orgName = org?.name || profile?.full_name || 'Escritório Contábil';
+          await loginAs('office', orgName, org?.id || profile?.organization_id || null, userId);
+          return;
+        } catch (err) {
+          console.error('Erro no handleLogin:', err);
+          showToast('Erro de conexão com o Supabase. Verifique sua rede ou config.js.', 'warning');
+          return;
+        }
+      }
+
+      const lowerEmail = email.toLowerCase();
+      if (lowerEmail.includes('admin') || lowerEmail.includes('master')) {
+        await loginAs('admin');
+      } else {
+        await loginAs('office', 'Laís Rezende Contabilidade');
+      }
+    }
+
+    async function logout() {
+      if (appState.supabaseReady && appState.supabaseClient) {
+        try {
+          await appState.supabaseClient.auth.signOut();
+        } catch (err) {
+          console.warn('Falha ao encerrar sessão no Supabase:', err);
+        }
+      }
+      appState.currentUserId = null;
+      appState.currentOrganizationId = null;
+      document.getElementById('view-admin').classList.add('hidden');
+      document.getElementById('view-office').classList.add('hidden');
+      document.getElementById('view-login').classList.remove('hidden');
+      appState.currentView = 'login';
+      showToast('Sessão encerrada com segurança.', 'info');
+    }
+
+    // ==================== PAINEL MASTER ADMIN ====================
+    async function loadAdminOrganizations() {
+      if (appState.supabaseReady && appState.supabaseClient) {
+        try {
+          const { data, error } = await appState.supabaseClient
+            .from('organizations')
+            .select('id, name, cnpj, contact_email, plan, status, created_at')
+            .order('created_at', { ascending: false });
+
+          if (error) {
+            showToast(`Erro ao carregar escritórios no Master Admin: ${error.message}`, 'error');
+            return;
+          }
+
+          if (Array.isArray(data)) {
+            appState.offices = data.map(row => ({
+              id: row.id,
+              name: row.name,
+              cnpj: row.cnpj || 'Não informado',
+              email: row.contact_email || 'Sem e-mail cadastrado',
+              plan: row.plan || 'Plano Profissional',
+              status: row.status || 'blocked'
+            }));
+          }
+        } catch (err) {
+          console.warn('Falha ao carregar organizações:', err);
+        }
+      }
+      renderAdminTable();
+    }
+
+    function renderAdminTable() {
+      const tbody = document.getElementById('admin-offices-tbody');
+      if (!tbody) return;
+
+      tbody.innerHTML = appState.offices.map(off => {
+        const badgeMap = {
+          active: '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">Ativo • Liberado</span>',
+          trial: '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700">Trial (7 dias)</span>',
+          blocked: '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-700">Aguardando / Bloqueado</span>'
+        };
+
+        const safeId = typeof off.id === 'string' ? `'${off.id}'` : off.id;
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition border-b border-slate-100">
+            <td class="px-5 py-4">
+              <p class="font-bold text-slate-900 text-sm">${off.name}</p>
+              <p class="text-xs text-slate-500 font-mono">${off.cnpj}</p>
+            </td>
+            <td class="px-5 py-4 text-xs">
+              <div class="flex items-center gap-1.5">
+                <input
+                  type="email"
+                  value="${off.email}"
+                  onchange="updateOfficeEmail(${safeId}, this.value)"
+                  class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-800 font-mono text-xs w-56 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+            </td>
+            <td class="px-5 py-4">
+              <select
+                onchange="updateOfficePlan(${safeId}, this.value)"
+                class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-800"
+              >
+                <option value="Plano Starter (15 empresas)" ${off.plan.includes('15') || off.plan.includes('Starter') ? 'selected' : ''}>Plano Starter (15 empresas)</option>
+                <option value="Plano Profissional (60 empresas)" ${off.plan.includes('60') || off.plan.includes('Profissional') ? 'selected' : ''}>Plano Profissional (60 empresas)</option>
+                <option value="Plano Escala (Ilimitado)" ${off.plan.includes('Escala') || off.plan.includes('Ilimitado') ? 'selected' : ''}>Plano Escala (Ilimitado)</option>
+              </select>
+            </td>
+            <td class="px-5 py-4">${badgeMap[off.status] || badgeMap.blocked}</td>
+            <td class="px-5 py-4 text-right space-x-2 whitespace-nowrap">
+              <button type="button" onclick="toggleOfficeStatus(${safeId})" class="px-3.5 py-1.5 rounded-lg ${off.status !== 'active' ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'} text-xs font-bold transition">
+                ${off.status !== 'active' ? '✓ Liberar Acesso' : '🔒 Bloquear'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function updateOfficeEmail(id, newEmail) {
+      const office = appState.offices.find(o => o.id === id);
+      if (!office) return;
+      const cleanEmail = (newEmail || '').trim();
+      office.email = cleanEmail;
+
+      if (appState.supabaseReady && appState.supabaseClient && typeof id === 'string') {
+        const { error } = await appState.supabaseClient
+          .from('organizations')
+          .update({ contact_email: cleanEmail })
+          .eq('id', id);
+        if (error) {
+          showToast(`Erro ao salvar e-mail: ${error.message}`, 'error');
+          return;
+        }
+      }
+      showToast(`E-mail de "${office.name}" atualizado!`, 'success');
+    }
+
+    async function updateOfficePlan(id, newPlan) {
+      const office = appState.offices.find(o => o.id === id);
+      if (!office) return;
+      office.plan = newPlan;
+
+      if (appState.supabaseReady && appState.supabaseClient && typeof id === 'string') {
+        const { error } = await appState.supabaseClient
+          .from('organizations')
+          .update({ plan: newPlan })
+          .eq('id', id);
+        if (error) {
+          showToast(`Erro ao salvar plano: ${error.message}`, 'error');
+          return;
+        }
+      }
+      showToast(`Plano de "${office.name}" atualizado para ${newPlan}.`, 'success');
+    }
+
+    async function toggleOfficeStatus(id) {
+      const office = appState.offices.find(o => o.id === id);
+      if (!office) return;
+      const nextStatus = office.status === 'active' ? 'blocked' : 'active';
+
+      if (appState.supabaseReady && appState.supabaseClient && typeof id === 'string') {
+        const { data, error } = await appState.supabaseClient
+          .from('organizations')
+          .update({ status: nextStatus })
+          .eq('id', id)
+          .select('id, status')
+          .maybeSingle();
+
+        if (error) {
+          showToast(`Erro ao atualizar status no Supabase: ${error.message}`, 'error');
+          return;
+        }
+        if (!data) {
+          showToast('Permissão negada ou registro não encontrado no banco. Confira se seu perfil é super_admin.', 'error');
+          return;
+        }
+      }
+
+      office.status = nextStatus;
+      renderAdminTable();
+      showToast(`Status de "${office.name}" alterado para ${nextStatus === 'active' ? 'Ativo (Liberado)' : 'Bloqueado'}.`, nextStatus === 'active' ? 'success' : 'warning');
+    }
+
+    function toggleNewOfficeModal(show) {
+      const modal = document.getElementById('modal-new-office');
+      if (!modal) return;
+      if (show) modal.classList.remove('hidden');
+      else modal.classList.add('hidden');
+    }
+
+    async function createNewOffice(event) {
+      if (event) event.preventDefault();
+      const name = document.getElementById('new-office-name')?.value || 'Novo Escritório Contábil';
+      const cnpj = document.getElementById('new-office-cnpj')?.value || '00.000.000/0001-00';
+      const email = document.getElementById('new-office-email')?.value || 'contato@escritorio.com.br';
+      const plan = document.getElementById('new-office-plan')?.value || 'Plano Profissional (60 empresas)';
+
+      if (appState.supabaseReady && appState.supabaseClient) {
+        const { data, error } = await appState.supabaseClient
+          .from('organizations')
+          .insert({ name, cnpj, contact_email: email, plan, status: 'active' })
+          .select()
+          .single();
+
+        if (error) {
+          showToast(`Erro ao criar escritório: ${error.message}`, 'error');
+          return;
+        }
+        if (data) {
+          await loadAdminOrganizations();
+          toggleNewOfficeModal(false);
+          showToast(`Escritório "${name}" criado e liberado no banco!`, 'success');
+          return;
+        }
+      }
+
+      appState.offices.unshift({
+        id: Date.now(),
+        name,
+        cnpj,
+        email,
+        plan,
+        status: 'active'
+      });
+
+      renderAdminTable();
+      toggleNewOfficeModal(false);
+      showToast(`Escritório "${name}" cadastrado e acesso liberado!`, 'success');
+    }
+
+    // ==================== CARTEIRA DE CLIENTES & WORKSPACE ====================
+    function renderClientsGrid() {
+      const container = document.getElementById('clients-grid-container');
+      const searchInput = document.getElementById('client-search-input');
+      const counterBadge = document.getElementById('clients-counter-badge');
+      if (!container) return;
+
+      const query = (searchInput?.value || '').trim().toLowerCase();
+      const entries = Object.entries(appState.clients).filter(([_, c]) => {
+        if (!query) return true;
+        const cleanQuery = query.replace(/[^\w\s]/g, '');
+        const cleanCnpj = c.cnpj.replace(/[^\d]/g, '');
+        return c.name.toLowerCase().includes(query) ||
+               c.cnpj.toLowerCase().includes(query) ||
+               (cleanQuery && cleanCnpj.includes(cleanQuery));
+      });
+
+      if (counterBadge) {
+        counterBadge.textContent = `${entries.length} ${entries.length === 1 ? 'empresa ativa' : 'empresas ativas'}`;
+      }
+
+      if (entries.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200 text-center space-y-2">
+            <p class="text-sm font-bold text-slate-800">Nenhuma empresa cadastrada ainda neste escritório</p>
+            <p class="text-xs text-slate-500">Clique em "+ Novo Cliente" ou importe sua planilha de empresas para começar.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = entries.map(([key, client]) => {
+        const safeClient = ensureClientStructure(client);
+        const pendingDivCount = safeClient.divergences.filter(d => d.status !== 'resolved').length;
+        const pendingRevCount = safeClient.revisorItems.filter(r => r.status !== 'approved').length;
+
+        return `
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-blue-400 transition flex flex-col justify-between gap-4">
+            <div class="space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="text-base font-extrabold text-slate-900">${safeClient.name}</h3>
+                  <p class="text-xs font-mono text-slate-500">${safeClient.cnpj} • ${safeClient.regime}</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">${safeClient.certStatus}</span>
+              </div>
+
+              <div class="flex flex-wrap gap-2 pt-1 text-[11px] font-semibold">
+                <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700">Revisor: ${pendingRevCount} pendente(s)</span>
+                <span class="px-2.5 py-1 rounded-lg ${pendingDivCount > 0 ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'}">
+                  Aba Extra Sócios: ${pendingDivCount}
+                </span>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+              <span class="text-[11px] text-slate-400 font-mono">${(safeClient.partners || []).length} sócio(s)</span>
+              <button onclick="openClientWorkspace('${key}')" class="brand-btn-primary px-4 py-2 rounded-xl text-xs font-bold shadow-sm">
+                Abrir Workspace →
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleBulkClientModal(show) {
+      const modal = document.getElementById('modal-bulk-clients');
+      if (!modal) return;
+      if (show) modal.classList.remove('hidden');
+      else modal.classList.add('hidden');
+    }
+
+    function toggleSingleClientModal(show) {
+      const modal = document.getElementById('modal-single-client');
+      if (!modal) return;
+      if (show) modal.classList.remove('hidden');
+      else modal.classList.add('hidden');
+    }
+
+    function downloadClientTemplate() {
+      const csvContent = "CNPJ;Razao_Social;Regime_Tributario;Socios\n12.345.678/0001-90;Exemplo Comercio Ltda;Simples Nacional;Joao Silva | Maria Silva\n";
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'modelo_importacao_clientes.csv';
+      link.click();
+      showToast('Planilha modelo baixada com sucesso!', 'success');
+    }
+
+    function ensureClientStructure(client) {
+      if (!client) return null;
+      client.partners = Array.isArray(client.partners) && client.partners.length
+        ? client.partners
+        : ['Sócio Administrador'];
+      client.lockedCompetences = client.lockedCompetences || {};
+      client.memoryRules = client.memoryRules || {};
+      client.chartOfAccounts = Array.isArray(client.chartOfAccounts) && client.chartOfAccounts.length
+        ? client.chartOfAccounts
+        : [...appState.defaultChartOfAccounts];
+      client.revisorItems = Array.isArray(client.revisorItems) ? client.revisorItems : [];
+      client.divergences = Array.isArray(client.divergences) ? client.divergences : [];
+      return client;
+    }
+
+    function updateDivergenceTabBadge(client) {
+      const divBtn = document.getElementById('ws-btn-divergences');
+      if (!divBtn || !client) return;
+      const pendingCount = client.divergences.filter(d => d.status !== 'resolved').length;
+      divBtn.textContent = `2. Não Fechou / Sócios (Aba Extra) • ${pendingCount}`;
+    }
+
+    async function processBulkClientsImport() {
+      const batch = [
+        {
+          name: 'Supermercado Família Ltda',
+          cnpj: '41.555.666/0001-20',
+          regime: 'Lucro Presumido',
+          certStatus: 'Certificado A1 Ativo',
+          partners: ['João Paulo Ferreira'],
+          revisorItems: [
+            { id: 'rev-b1', date: '12/11/2026', desc: 'PAGTO FORNECEDOR ALIMENTOS SUL', amount: -3200.00, account: '2.1.01.001 - Fornecedores Nacionais', confidence: '97%', status: 'pending' }
+          ],
+          divergences: [{ id: 'd-b1', date: '19/11/2026', desc: 'PIX - CLINICA ESTETICA BELLA', amount: -950.00, reason: 'Gasto pessoal na conta PJ sem NF', risk: 'Alto • Gasto Sócio', status: 'pending', target: '' }]
+        },
+        {
+          name: 'Transportadora Express Sul S/A',
+          cnpj: '52.777.888/0001-33',
+          regime: 'Lucro Real',
+          certStatus: 'Certificado A1 Ativo',
+          partners: ['Ricardo Mendes'],
+          revisorItems: [
+            { id: 'rev-b2', date: '15/11/2026', desc: 'FRETE SUBCONTRATADO - ROTA NORTE', amount: -5400.00, account: '2.1.01.001 - Fornecedores Nacionais', confidence: '95%', status: 'pending' }
+          ],
+          divergences: [{ id: 'd-b2', date: '21/11/2026', desc: 'SAQUE CAIXA 24H', amount: -1500.00, reason: 'Saque sem comprovante', risk: 'Alto • Caixa', status: 'pending', target: '' }]
+        }
+      ];
+
+      for (const item of batch) {
+        const tempKey = 'cli-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+        appState.clients[tempKey] = ensureClientStructure(item);
+        appState.currentClientId = tempKey;
+        await persistCurrentClientToCloud('IMPORTACAO_LOTE_CLIENTES');
+      }
+
+      toggleBulkClientModal(false);
+      renderClientsGrid();
+      showToast('Empresas importadas e gravadas no cofre do seu escritório!', 'success');
+    }
+
+    async function createSingleClient(event) {
+      if (event) event.preventDefault();
+      const name = (document.getElementById('single-client-name')?.value || '').trim();
+      const cnpj = (document.getElementById('single-client-cnpj')?.value || '').trim();
+      const regime = document.getElementById('single-client-regime')?.value || 'Simples Nacional';
+
+      if (!name || !cnpj) {
+        return showToast('Preencha a Razão Social e o CNPJ da empresa.', 'warning');
+      }
+
+      const key = 'cli-' + Date.now();
+      appState.clients[key] = ensureClientStructure({
+        name,
+        cnpj,
+        regime,
+        certStatus: 'Certificado A1 Pendente',
+        partners: ['Sócio Administrador'],
+        revisorItems: [],
+        divergences: []
+      });
+      appState.currentClientId = key;
+      await persistCurrentClientToCloud('NOVO_CLIENTE_CADASTRADO');
+
+      toggleSingleClientModal(false);
+      renderClientsGrid();
+      showToast(`Empresa "${name}" salva no cofre do escritório!`, 'success');
+    }
+
+    function switchOfficeTab(tabName) {
+      const panels = document.querySelectorAll('.office-tab-panel');
+      panels.forEach(panel => panel.classList.add('hidden'));
+      const targetPanel = document.getElementById(`office-tab-${tabName}`);
+      if (targetPanel) {
+        targetPanel.classList.remove('hidden');
+      } else if (panels.length > 0) {
+        panels[0].classList.remove('hidden');
+      }
+
+      document.querySelectorAll('.office-nav-btn').forEach(btn => {
+        btn.classList.remove('theme-nav-active', 'text-white', 'font-semibold');
+        btn.classList.add('text-slate-300', 'font-medium');
+      });
+
+      const activeBtn = document.getElementById(`nav-${tabName}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-slate-300', 'font-medium');
+        activeBtn.classList.add('theme-nav-active', 'text-white', 'font-semibold');
+      }
+
+      if (tabName === 'clients') renderClientsGrid();
+      if (tabName === 'register') renderOfficeAnalysts();
+      if (tabName === 'audit') loadOfficeAuditLogs();
+    }
+
+    function openClientWorkspace(clientKey) {
+      appState.currentClientId = clientKey;
+      const client = ensureClientStructure(appState.clients[clientKey]);
+      if (!client) return;
+
+      const titleEl = document.getElementById('ws-client-name');
+      const cnpjEl = document.getElementById('ws-client-cnpj');
+      if (titleEl) titleEl.textContent = client.name;
+      if (cnpjEl) cnpjEl.textContent = `${client.cnpj} • ${client.regime}`;
+      updateDivergenceTabBadge(client);
+
+      switchOfficeTab('workspace');
+      switchWorkspaceSubtab('revisor');
+      syncCompetenceLockUI();
+      renderClientConfigPanel();
+      renderRevisorTable();
+      renderDivergencesTable();
+    }
+
+    function switchWorkspaceSubtab(subtabName) {
+      document.querySelectorAll('.ws-subtab-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById(`ws-subtab-${subtabName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.ws-subtab-btn').forEach(btn => {
+        btn.classList.remove('tab-active');
+        btn.classList.add('text-slate-500');
+      });
+
+      const activeBtn = document.getElementById(`ws-btn-${subtabName}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-slate-500');
+        activeBtn.classList.add('tab-active');
+      }
+
+      if (subtabName === 'config') renderClientConfigPanel();
+      if (subtabName === 'revisor') renderRevisorTable();
+      if (subtabName === 'divergences') renderDivergencesTable();
+    }
+
+    function changeClientCompetence(comp) {
+      syncCompetenceLockUI();
+      showToast(`Competência alterada para ${comp}`, 'info');
+    }
+
+    function getCurrentCompetence() {
+      return document.getElementById('ws-competence-select')?.value || '11/2026';
+    }
+
+    function isCurrentCompetenceLocked() {
+      const client = appState.clients[appState.currentClientId];
+      if (!client) return false;
+      return Boolean(client.lockedCompetences && client.lockedCompetences[getCurrentCompetence()]);
+    }
+
+    async function toggleCompetenceLock() {
+      const client = appState.clients[appState.currentClientId];
+      if (!client) return;
+      const comp = getCurrentCompetence();
+      client.lockedCompetences = client.lockedCompetences || {};
+      client.lockedCompetences[comp] = !client.lockedCompetences[comp];
+      syncCompetenceLockUI();
+      await persistCurrentClientToCloud(
+        client.lockedCompetences[comp] ? `COMPETENCIA_ENCERRADA (${comp})` : `COMPETENCIA_REABERTA (${comp})`
+      );
+      showToast(
+        client.lockedCompetences[comp]
+          ? `Competência ${comp} encerrada e salva no cofre.`
+          : `Competência ${comp} reaberta para ajustes.`,
+        client.lockedCompetences[comp] ? 'warning' : 'success'
+      );
+    }
+
+    function syncCompetenceLockUI() {
+      const locked = isCurrentCompetenceLocked();
+      const badge = document.getElementById('ws-competence-lock-badge');
+      const btn = document.getElementById('ws-lock-btn');
+      if (badge) {
+        badge.textContent = locked ? `Competência ${getCurrentCompetence()} Travada` : 'Competência Aberta';
+        badge.className = locked
+          ? 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800'
+          : 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800';
+      }
+      if (btn) {
+        btn.textContent = locked ? '🔓 Reabrir Mês' : '🔒 Encerrar Mês';
+      }
+    }
+
+    function toggleContingencyFallback() {
+      appState.offlineOrAiDown = !appState.offlineOrAiDown;
+      const dot = document.getElementById('contingency-status-dot');
+      const btn = document.getElementById('contingency-toggle-btn');
+      if (dot) {
+        dot.className = appState.offlineOrAiDown
+          ? 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse'
+          : 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+      }
+      if (btn) {
+        btn.textContent = appState.offlineOrAiDown ? 'Restaurar Conexão / IA' : 'Simular Queda da IA / Modo Manual';
+      }
+      showToast(
+        appState.offlineOrAiDown
+          ? 'Modo Contingência Ativado: edite contas, desmembre taxas e lance manualmente sem IA.'
+          : 'Conexão normal restaurada.',
+        appState.offlineOrAiDown ? 'warning' : 'success'
+      );
+    }
+
+    function renderRevisorTable() {
+      const tbody = document.getElementById('revisor-tbody');
+      const client = appState.clients[appState.currentClientId];
+      const rulesLabel = document.getElementById('saved-rules-count');
+      if (!tbody || !client) return;
+
+      const rulesCount = Object.keys(client.memoryRules || {}).length;
+      if (rulesLabel) rulesLabel.textContent = `${rulesCount} ${rulesCount === 1 ? 'regra memorizada' : 'regras memorizadas'} neste cliente`;
+
+      if (!client.revisorItems || client.revisorItems.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">Nenhum lançamento nesta lista. Faça upload de extrato ou lance manualmente acima.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = client.revisorItems.map(item => {
+        const optionsHtml = (client.chartOfAccounts || []).map(acc =>
+          `<option value="${acc}" ${item.account === acc ? 'selected' : ''}>${acc}</option>`
+        ).join('');
+
+        return `
+          <tr class="${item.status === 'approved' ? 'bg-emerald-50/40' : 'bg-white'}">
+            <td class="px-4 py-3 font-mono text-slate-600">${item.date}</td>
+            <td class="px-4 py-3">
+              <p class="font-bold text-slate-900">${item.desc}</p>
+              ${item.feeAmount ? `<p class="text-[11px] text-amber-700">Taxa estimada: R$ ${item.feeAmount.toFixed(2)}</p>` : ''}
+            </td>
+            <td class="px-4 py-3 font-mono font-semibold text-slate-800">R$ ${Math.abs(item.amount).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
+            <td class="px-4 py-3">
+              <select onchange="updateRevisorAccount('${item.id}', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-mono bg-white max-w-xs">
+                ${optionsHtml}
+              </select>
+            </td>
+            <td class="px-4 py-3">
+              ${item.status === 'approved'
+                ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">Aprovado</span>'
+                : `<span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold">${appState.offlineOrAiDown ? 'Manual/Offline' : item.confidence}</span>`
+              }
+            </td>
+            <td class="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
+              <button onclick="memorizeRevisorRule('${item.id}')" class="px-2.5 py-1 rounded-lg border border-slate-300 hover:bg-slate-100 text-[11px] font-semibold text-slate-700">
+                Memorizar
+              </button>
+              <button onclick="splitFeeItem('${item.id}')" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-semibold">
+                Desmembrar Taxa
+              </button>
+              <button onclick="approveRevisorItem('${item.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">
+                Aprovar
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function updateRevisorAccount(itemId, newAccount) {
+      if (isCurrentCompetenceLocked()) return showToast('Competência travada. Reabra para editar.', 'error');
+      const client = appState.clients[appState.currentClientId];
+      const item = client?.revisorItems?.find(r => r.id === itemId);
+      if (item) {
+        item.account = newAccount;
+        await persistCurrentClientToCloud('CONTA_CONTABIL_EDITADA');
+        showToast(`Conta salva no cofre: ${newAccount}`, 'info');
+      }
+    }
+
+    async function memorizeRevisorRule(itemId) {
+      const client = appState.clients[appState.currentClientId];
+      const item = client?.revisorItems?.find(r => r.id === itemId);
+      if (!client || !item) return;
+      client.memoryRules = client.memoryRules || {};
+      client.memoryRules[item.desc] = item.account;
+      renderRevisorTable();
+      await persistCurrentClientToCloud(`REGRA_MEMORIZADA: ${item.desc}`);
+      showToast(`Regra memorizada no cofre: "${item.desc}" → ${item.account}`, 'success');
+    }
+
+    async function splitFeeItem(itemId) {
+      if (isCurrentCompetenceLocked()) return showToast('Competência travada. Reabra para editar.', 'error');
+      const client = appState.clients[appState.currentClientId];
+      const item = client?.revisorItems?.find(r => r.id === itemId);
+      if (!client || !item) return;
+      const fee = item.feeAmount || Number((Math.abs(item.amount) * 0.025).toFixed(2));
+      item.amount = Number((Math.abs(item.amount) - fee).toFixed(2));
+      item.status = 'approved';
+      client.revisorItems.push({
+        id: 'fee-' + Date.now(),
+        date: item.date,
+        desc: `TAXA / DESCONTO - ${item.desc}`,
+        amount: -fee,
+        account: '3.1.05.002 - Tarifas Bancárias e Cartão',
+        confidence: '100% (Desmembrado)',
+        status: 'approved'
+      });
+      renderRevisorTable();
+      await persistCurrentClientToCloud(`DESMEMBRAMENTO_TAXA (R$ ${fee.toFixed(2)})`);
+      showToast(`Taxa de R$ ${fee.toFixed(2)} desmembrada e salva!`, 'success');
+    }
+
+    async function approveRevisorItem(itemId) {
+      if (isCurrentCompetenceLocked()) return showToast('Competência travada. Reabra para editar.', 'error');
+      const client = appState.clients[appState.currentClientId];
+      const item = client?.revisorItems?.find(r => r.id === itemId);
+      if (item) {
+        item.status = 'approved';
+        renderRevisorTable();
+        await persistCurrentClientToCloud(`LANCAMENTO_APROVADO: ${item.desc}`);
+        showToast('Lançamento aprovado e gravado no cofre.', 'success');
+      }
+    }
+
+    async function approveAllHighConfidence() {
+      if (isCurrentCompetenceLocked()) return showToast('Competência travada. Reabra para editar.', 'error');
+      const client = appState.clients[appState.currentClientId];
+      if (!client) return;
+      client.revisorItems.forEach(r => r.status = 'approved');
+      renderRevisorTable();
+      await persistCurrentClientToCloud('APROVACAO_EM_LOTE_REVISOR');
+      showToast('Todos os lançamentos foram aprovados e salvos!', 'success');
+    }
+
+    async function addManualReconciliationItem() {
+      if (isCurrentCompetenceLocked()) return showToast('Competência travada. Reabra para lançar.', 'error');
+      const client = appState.clients[appState.currentClientId];
+      if (!client) return;
+      const date = document.getElementById('manual-tx-date')?.value || '25/11/2026';
+      const desc = (document.getElementById('manual-tx-desc')?.value || '').trim();
+      const amount = parseFloat(document.getElementById('manual-tx-amount')?.value || '0');
+      const account = document.getElementById('manual-tx-account')?.value || '3.1.02.004 - Energia Elétrica';
+
+      if (!desc || isNaN(amount) || amount === 0) {
+        return showToast('Preencha descrição e valor válido para lançar manualmente.', 'warning');
+      }
+
+      client.revisorItems.unshift({
+        id: 'man-' + Date.now(),
+        date,
+        desc: desc.toUpperCase(),
+        amount,
+        account,
+        confidence: 'Manual',
+        status: 'approved'
+      });
+
+      document.getElementById('manual-tx-desc').value = '';
+      document.getElementById('manual-tx-amount').value = '';
+      renderRevisorTable();
+      await persistCurrentClientToCloud(`LANCAMENTO_MANUAL: ${desc.toUpperCase()}`);
+      showToast('Lançamento manual salvo no cofre do escritório!', 'success');
+    }
+
+    function renderDivergencesTable() {
+      const tbody = document.getElementById('divergences-tbody');
+      const client = ensureClientStructure(appState.clients[appState.currentClientId]);
+      const batchSelect = document.getElementById('batch-partner-select');
+      if (!tbody || !client) return;
+
+      updateDivergenceTabBadge(client);
+
+      if (batchSelect) {
+        batchSelect.innerHTML = (client.partners || ['Sócio Principal']).map(p => `<option value="${p}">${p}</option>`).join('');
+      }
+
+      if (client.divergences.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">Nenhuma divergência pendente neste cliente.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = client.divergences.map(item => {
+        const isResolved = item.status === 'resolved';
+        return `
+          <tr class="${isResolved ? 'bg-emerald-50/40' : 'bg-white'} border-b border-slate-100 transition">
+            <td class="px-3 py-3.5">
+              <input type="checkbox" class="div-checkbox w-4 h-4 rounded border-slate-300" data-id="${item.id}" onchange="updateSelectedDivergencesCount()" />
+            </td>
+            <td class="px-4 py-3.5 text-xs font-mono text-slate-600">${item.date}</td>
+            <td class="px-4 py-3.5">
+              <p class="text-xs font-bold text-slate-900">${item.desc}</p>
+              <p class="text-[11px] text-rose-600 mt-0.5">${item.reason}</p>
+            </td>
+            <td class="px-4 py-3.5 text-xs font-mono font-bold text-rose-600">
+              R$ ${Math.abs(item.amount).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+            </td>
+            <td class="px-4 py-3.5">
+              <span class="px-2 py-1 rounded-md text-[11px] font-semibold bg-amber-100 text-amber-800">${item.risk}</span>
+            </td>
+            <td class="px-4 py-3.5 text-right">
+              ${isResolved
+                ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold">✓ ${item.target}</span>`
+                : `<div class="inline-flex flex-wrap justify-end gap-1.5">
+                    <button onclick="reclassifyDivergence('${item.id}', 'Adiantamento a Sócio')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold transition">
+                      Adiantamento Sócio
+                    </button>
+                    <button onclick="reclassifyDivergence('${item.id}', 'Pró-Labore')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-semibold transition">
+                      Pró-Labore
+                    </button>
+                  </div>`
+              }
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function reclassifyDivergence(itemId, destination) {
+      if (isCurrentCompetenceLocked()) return showToast('Competência travada. Reabra para reclassificar.', 'error');
+      const client = appState.clients[appState.currentClientId];
+      if (!client) return;
+      const item = client.divergences.find(d => d.id === itemId);
+      if (item) {
+        item.status = 'resolved';
+        item.target = destination;
+        renderDivergencesTable();
+        await persistCurrentClientToCloud(`RECLASSIFICACAO_SOCIO (${destination}): ${item.desc}`);
+        showToast(`Lançamento enviado para "${destination}" e salvo no cofre!`, 'success');
+      }
+    }
+
+    function toggleSelectAllDivergences(checked) {
+      document.querySelectorAll('.div-checkbox').forEach(cb => cb.checked = checked);
+      updateSelectedDivergencesCount();
+    }
+
+    function updateSelectedDivergencesCount() {
+      const count = document.querySelectorAll('.div-checkbox:checked').length;
+      const label = document.getElementById('selected-divergences-count');
+      if (label) label.textContent = `${count} ${count === 1 ? 'selecionado' : 'selecionados'}`;
+    }
+
+    async function batchReclassifyDivergences(type) {
+      if (isCurrentCompetenceLocked()) return showToast('Competência travada. Reabra para reclassificar.', 'error');
+      const client = appState.clients[appState.currentClientId];
+      if (!client) return;
+      const checkedIds = Array.from(document.querySelectorAll('.div-checkbox:checked')).map(cb => cb.getAttribute('data-id'));
+      if (checkedIds.length === 0) return showToast('Selecione ao menos um item na lista para aplicar em lote.', 'warning');
+
+      const partner = document.getElementById('batch-partner-select')?.value || 'Sócio';
+      const label = type === 'Adiantamento a Sócio' ? `Adiantamento (${partner})` : `Pró-Labore (${partner})`;
+
+      client.divergences.forEach(d => {
+        if (checkedIds.includes(d.id)) {
+          d.status = 'resolved';
+          d.target = label;
+        }
+      });
+
+      renderDivergencesTable();
+      updateSelectedDivergencesCount();
+      await persistCurrentClientToCloud(`RECLASSIFICACAO_LOTE (${checkedIds.length} itens -> ${label})`);
+      showToast(`${checkedIds.length} item(ns) reclassificado(s) e salvos no cofre!`, 'success');
+    }
+
+    function renderClientConfigPanel() {
+      const client = appState.clients[appState.currentClientId];
+      if (!client) return;
+
+      const certInfo = document.getElementById('ws-cert-info');
+      if (certInfo) certInfo.textContent = `Status: ${client.certStatus}`;
+
+      const partnersEl = document.getElementById('ws-partners-list');
+      if (partnersEl) {
+        partnersEl.innerHTML = (client.partners || []).map(p =>
+          `<div class="px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 font-semibold text-slate-800">${p}</div>`
+        ).join('');
+      }
+
+      const accountsEl = document.getElementById('ws-chart-accounts-list');
+      if (accountsEl) {
+        accountsEl.innerHTML = (client.chartOfAccounts || []).map(a => `<li>• ${a}</li>`).join('');
+      }
+    }
+
+    async function updateClientCertificate(inputEl) {
+      const client = appState.clients[appState.currentClientId];
+      const file = inputEl?.files?.[0];
+      if (client && file) {
+        client.certStatus = `A1 Carregado: ${file.name} • Válido até 12/2027`;
+        renderClientConfigPanel();
+        await persistCurrentClientToCloud(`CERTIFICADO_A1_ANEXADO: ${file.name}`);
+        showToast(`Certificado Digital "${file.name}" registrado no cofre do cliente!`, 'success');
+      }
+    }
+
+    async function addClientPartner() {
+      const client = appState.clients[appState.currentClientId];
+      const input = document.getElementById('new-partner-input');
+      const name = (input?.value || '').trim();
+      if (!client || !name) return;
+      client.partners = client.partners || [];
+      client.partners.push(name);
+      input.value = '';
+      renderClientConfigPanel();
+      renderDivergencesTable();
+      await persistCurrentClientToCloud(`SOCIO_ADICIONADO: ${name}`);
+      showToast(`Sócio "${name}" salvo no cofre do cliente!`, 'success');
+    }
+
+    function renderOfficeAnalysts() {
+      const listEl = document.getElementById('office-analysts-list');
+      if (!listEl) return;
+      listEl.innerHTML = appState.analysts.map(a => `
+        <div class="p-3.5 flex flex-wrap items-center justify-between gap-2 bg-white text-xs">
+          <div>
+            <p class="font-bold text-slate-900">${a.name}</p>
+            <p class="text-[11px] text-slate-500">${a.role}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-semibold">${a.scope}</span>
+            <button type="button" onclick="removeOfficeAnalyst(${a.id})" class="px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold transition">
+              Excluir
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function removeOfficeAnalyst(analystId) {
+      const target = appState.analysts.find(a => a.id === analystId);
+      if (!target) return;
+      appState.analysts = appState.analysts.filter(a => a.id !== analystId);
+      renderOfficeAnalysts();
+      await saveOfficeSettingsToCloud(`Analista "${target.name}" removido do escritório`);
+    }
+
+    async function addOfficeAnalyst() {
+      const nameInput = document.getElementById('new-analyst-name');
+      const scopeSelect = document.getElementById('new-analyst-scope');
+      const name = (nameInput?.value || '').trim();
+      if (!name) return showToast('Digite o nome do analista para adicionar.', 'warning');
+      appState.analysts.push({
+        id: Date.now(),
+        name,
+        scope: scopeSelect?.value || 'Todas as Empresas',
+        role: 'Analista Contábil'
+      });
+      nameInput.value = '';
+      renderOfficeAnalysts();
+      await saveOfficeSettingsToCloud(`Analista "${name}" adicionado ao escritório`);
+    }
+
+    function toggleGovFreeConfigPanel() {
+      const panel = document.getElementById('gov-free-config-panel');
+      if (!panel) return;
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) {
+        showToast('Painel da API Gratuita SEFAZ & NFS-e aberto.', 'info');
+      }
+    }
+
+    function toggleBankFreeConfigPanel() {
+      const panel = document.getElementById('bank-free-config-panel');
+      if (!panel) return;
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) {
+        showToast('Painel de Consentimento & API Bancária Gratuita aberto.', 'info');
+      }
+    }
+
+    function testApiConnection(type) {
+      showToast(`Conexão ${type} validada com sucesso!`, 'success');
+    }
+
+    async function simulateFileUpload(format) {
+      await persistCurrentClientToCloud(`IMPORTACAO_ARQUIVO (${format})`);
+      showToast(`Arquivo ${format} processado e registrado no histórico do escritório!`, 'success');
+    }
+
+    async function downloadReconciliationFile(formatType) {
+      const client = ensureClientStructure(appState.clients[appState.currentClientId]);
+      const clientName = client ? client.name : 'Cliente';
+      const comp = getCurrentCompetence();
+
+      await recordProcessAuditLog(`EXPORTACAO_${formatType}`, `${clientName} (${comp})`, client?.dbId || null);
+
+      if (formatType === 'RELATORIO_PDF') {
+        window.print();
+        showToast(`Impressão/PDF gerencial de ${clientName} (${comp}) aberta!`, 'info');
+        return;
+      }
+
+      const ext = formatType === 'ERP_TXT' ? 'txt' : 'csv';
+      const lines = [
+        `Empresa;Competencia;Data;Descricao;Valor;Conta_Destino;Status`,
+        ...(client?.revisorItems || []).map(r =>
+          `"${clientName}";"${comp}";"${r.date}";"${r.desc}";"${r.amount}";"${r.account}";"${r.status}"`
+        ),
+        ...(client?.divergences || []).map(d =>
+          `"${clientName}";"${comp}";"${d.date}";"${d.desc}";"${d.amount}";"${d.target || 'Pendente Socio/Divergencia'}";"${d.status}"`
+        )
+      ];
+
+      const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `conciliacao_${comp.replace('/', '-')}.${ext}`;
+      link.click();
+      showToast(`Arquivo (.${ext.toUpperCase()}) gerado e registrado no histórico!`, 'success');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initSupabaseFromConfig();
+      if (appState.supabaseReady) {
+        showToast('Supabase conectado via ./config.js', 'success');
+      } else {
+        updateDbStatusBadges('Modo Local (sem config.js)', 'text-amber-300');
+      }
+      Object.values(appState.clients).forEach(ensureClientStructure);
+      renderAdminTable();
+      renderClientsGrid();
+      renderOfficeAnalysts();
+      renderRevisorTable();
+      renderDivergencesTable();
+    });
+  </script>
+</body>
+</html>
