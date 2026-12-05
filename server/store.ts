@@ -210,15 +210,18 @@ export function isAdminConfigured(): boolean {
   const db = readDb();
   return Boolean(db.ownerAdmin?.email && db.ownerAdmin?.passwordHash);
 }
-
 export function authenticateOwnerAdmin(email: string, password: string): { email: string; fullName: string } | null {
   const normalizedEmail = email.trim().toLowerCase();
+  const normalizedPass = password.trim();
   if (hasEnvAdminConfigured()) {
     const envEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
-    const envPass = process.env.ADMIN_PASSWORD || '';
-    if (safeCompareStrings(normalizedEmail, envEmail) && safeCompareStrings(password, envPass)) {
+    const envPass = (process.env.ADMIN_PASSWORD || '').trim();
+    if (safeCompareStrings(normalizedEmail, envEmail) && safeCompareStrings(normalizedPass, envPass)) {
       return { email: envEmail, fullName: 'Administrador Principal' };
     }
+    return null;
+  }
+
     return null;
   }
   const db = readDb();
