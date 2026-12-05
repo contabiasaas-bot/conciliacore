@@ -200,10 +200,11 @@ export function writeDb(nextDb: DatabaseSchema): void {
 }
 
 export function hasEnvAdminConfigured(): boolean {
-  const email = process.env.ADMIN_EMAIL?.trim();
-  const password = process.env.ADMIN_PASSWORD;
-  return Boolean(email && password && password.length >= 6);
+  const email = (process.env.ADMIN_EMAIL || '').trim();
+  const password = (process.env.ADMIN_PASSWORD || '').trim();
+  return Boolean(email && password && password.length >= 4);
 }
+
 
 export function isAdminConfigured(): boolean {
   if (hasEnvAdminConfigured()) return true;
