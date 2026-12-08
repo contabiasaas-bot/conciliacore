@@ -11,6 +11,7 @@ import {
   DEFAULT_OFFICE_SETTINGS,
   hasEnvAdminConfigured,
   hashPassword,
+  initStoreFromSupabase,
   isAdminConfigured,
   normalizeProvedor,
   providerDisplayName,
@@ -117,6 +118,7 @@ function appendAuditLog(
 }
 
 async function startServer() {
+  await initStoreFromSupabase();
   const app = express();
   app.use(express.json({ limit: '4mb' }));
 
