@@ -1,3 +1,4 @@
+import { createClient } from '@supabase/supabase-js';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,6 +12,7 @@ import type {
   Organization,
   UserRole,
 } from '../src/types.js';
+import { resolveSupabaseCredentials } from './localConfig.js';
 
 export interface StoredUser {
   id: string;
@@ -64,7 +66,7 @@ export const DEFAULT_OFFICE_SETTINGS: OfficeSettings = {
   govToken: '',
   bankFreeProvider: 'Open Finance Brasil',
   bankFreeEnv: 'sandbox',
-  bankFreeUrl: 'https://data.directory.openbankingbrasil.org.br/participants',
+  bankFreeUrl: 'https://openbankingbrasil.org.br',
   bankFreeKey: '',
   bankAsaasApiKey: '',
   bankInterClientId: '',
@@ -87,6 +89,88 @@ const DATA_DIR = path.resolve(process.cwd(), 'data');
 const DB_PATH = path.resolve(DATA_DIR, 'conciliacore-db.json');
 
 const SESSION_SECRET = process.env.SESSION_SECRET?.trim() || crypto.randomBytes(32).toString('hex');
+
+function getStoreSupabaseClient() {
+  const resolved = resolveSupabaseCredentials();
+  if (!resolved) return null;
+  try {
+    const parsed = new URL(resolved.url);
+    return createClient(parsed.origin, resolved.key, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+  } catch {
+    return null;
+  }
+}
+
+function normalizeSchema(parsed: Partial<DatabaseSchema>): DatabaseSchema {
+  return {
+    ownerAdmin: parsed.ownerAdmin ?? null,
+    organizations: Array.isArray(parsed.organizations) ? parsed.organizations : [],
+    users: Array.isArray(parsed.users) ? parsed.users : [],
+    clients: Array.isArray(parsed.clients) ? parsed.clients : [],
+    logs: Array.isArray(parsed.logs) ? parsed.logs : [],
+    integracoes_config: Array.isArray(parsed.integracoes_config) ? parsed.integracoes_config : [],
+  };
+}
+
+let syncChain: Promise<void> = Promise.resolve();
+
+function queueSupabaseSync(snapshot: DatabaseSchema): void {
+  const sb = getStoreSupabaseClient();
+  if (!sb) return;
+  syncChain = syncChain
+    .then(async () => {
+      const { error } = await sb.from('conciliacore_state').upsert({
+        id: 'main',
+        data: snapshot,
+        updated_at: new Date().toISOString(),
+      });
+      if (error) {
+        console.error('[ConciliaCore] Falha ao sincronizar estado no Supabase:', error.message);
+      }
+    })
+    .catch((err) => {
+      console.error('[ConciliaCore] Erro inesperado ao salvar no Supabase:', err);
+    });
+}
+
+export async function initStoreFromSupabase(): Promise<void> {
+  const sb = getStoreSupabaseClient();
+  if (!sb) {
+    console.warn('[ConciliaCore] Supabase não configurado para persistência; usando disco local.');
+    return;
+  }
+  try {
+    const { data, error } = await sb
+      .from('conciliacore_state')
+      .select('data')
+      .eq('id', 'main')
+      .maybeSingle();
+
+    if (error) {
+      console.error('[ConciliaCore] Erro ao carregar estado do Supabase:', error.message);
+      return;
+    }
+
+    if (data && data.data && typeof data.data === 'object') {
+      const normalized = normalizeSchema(data.data as Partial<DatabaseSchema>);
+      if (!fs.existsSync(DATA_DIR)) {
+        fs.mkdirSync(DATA_DIR, { recursive: true });
+      }
+      fs.writeFileSync(DB_PATH, JSON.stringify(normalized, null, 2), 'utf8');
+      cachedDb = normalized;
+      console.log('[ConciliaCore] Banco restaurado com sucesso do Supabase.');
+    } else {
+      const current = readDb();
+      queueSupabaseSync(current);
+      await syncChain;
+      console.log('[ConciliaCore] Estado inicial enviado para o Supabase.');
+    }
+  } catch (err) {
+    console.error('[ConciliaCore] Exceção ao inicializar banco do Supabase:', err);
+  }
+}
 
 export function hashPassword(password: string): string {
   const salt = crypto.randomBytes(16).toString('hex');
@@ -173,14 +257,7 @@ export function readDb(): DatabaseSchema {
   try {
     const raw = fs.readFileSync(DB_PATH, 'utf8');
     const parsed = JSON.parse(raw) as Partial<DatabaseSchema>;
-    cachedDb = {
-      ownerAdmin: parsed.ownerAdmin ?? null,
-      organizations: Array.isArray(parsed.organizations) ? parsed.organizations : [],
-      users: Array.isArray(parsed.users) ? parsed.users : [],
-      clients: Array.isArray(parsed.clients) ? parsed.clients : [],
-      logs: Array.isArray(parsed.logs) ? parsed.logs : [],
-      integracoes_config: Array.isArray(parsed.integracoes_config) ? parsed.integracoes_config : [],
-    };
+    cachedDb = normalizeSchema(parsed);
     return cachedDb;
   } catch {
     const fallback = createInitialDatabase();
@@ -197,6 +274,7 @@ export function writeDb(nextDb: DatabaseSchema): void {
   fs.writeFileSync(tmpPath, JSON.stringify(nextDb, null, 2), 'utf8');
   fs.renameSync(tmpPath, DB_PATH);
   cachedDb = nextDb;
+  queueSupabaseSync(structuredClone(nextDb));
 }
 
 export function hasEnvAdminConfigured(): boolean {
@@ -205,12 +283,12 @@ export function hasEnvAdminConfigured(): boolean {
   return Boolean(email && password && password.length >= 4);
 }
 
-
 export function isAdminConfigured(): boolean {
   if (hasEnvAdminConfigured()) return true;
   const db = readDb();
   return Boolean(db.ownerAdmin?.email && db.ownerAdmin?.passwordHash);
 }
+
 export function authenticateOwnerAdmin(email: string, password: string): { email: string; fullName: string } | null {
   const normalizedEmail = email.trim().toLowerCase();
   const normalizedPass = password.trim();
@@ -223,7 +301,7 @@ export function authenticateOwnerAdmin(email: string, password: string): { email
     return null;
   }
 
-     const db = readDb();
+  const db = readDb();
   if (!db.ownerAdmin) return null;
   if (
     safeCompareStrings(normalizedEmail, db.ownerAdmin.email.toLowerCase()) &&
@@ -240,104 +318,3 @@ export function createStarterClientForOrg(organizationId: string): ClientCompany
     id: `cli_${crypto.randomUUID().slice(0, 8)}`,
     organizationId,
     name: 'Padaria & Confeitaria Central Ltda (Modelo)',
-    cnpj: '11.222.333/0001-81',
-    regime: 'Simples Nacional',
-    certStatus: 'Certificado A1 Pendente',
-    partners: ['Carlos Eduardo Silva (Sócio-Admin)', 'Mariana Souza Silva (Sócia)'],
-    chartOfAccounts: [...DEFAULT_CHART_OF_ACCOUNTS],
-    memoryRules: {},
-    lockedCompetences: {},
-    revisorItems: [
-      {
-        id: 'rev-1',
-        date: '05/11/2026',
-        desc: 'PAGTO ELETRONICO - CEMIG DISTRIBUICAO',
-        amount: -1430.2,
-        account: '3.1.02.004 - Energia Elétrica',
-        confidence: '99%',
-        status: 'pending',
-      },
-      {
-        id: 'rev-2',
-        date: '12/11/2026',
-        desc: 'BOLETO PAGO - MOINHO TRIGO SUL S/A',
-        amount: -4890.0,
-        account: '2.1.01.001 - Fornecedores Nacionais',
-        confidence: '98%',
-        status: 'pending',
-      },
-      {
-        id: 'rev-3',
-        date: '15/11/2026',
-        desc: 'LIQUIDACAO CARTAO - REDE / STONE',
-        amount: 2500.0,
-        account: '1.1.01.001 - Banco Conta Movimento',
-        confidence: '92%',
-        status: 'pending',
-        feeAmount: 62.5,
-      },
-    ],
-    divergences: [
-      {
-        id: 'div-1',
-        date: '10/11/2026',
-        desc: 'PIX ENVIADO - ODONTOSORRISSO CLINICA LTDA',
-        amount: -850.0,
-        reason: 'Gasto pessoal incompatível com CNAE (Clínica) sem NF vinculada',
-        risk: 'Alto · Distribuição Disfarçada',
-        status: 'pending',
-        target: '',
-      },
-      {
-        id: 'div-2',
-        date: '14/11/2026',
-        desc: 'COMPRA CARTAO DEB - SUPERMERCADO BOM DIA',
-        amount: -642.9,
-        reason: 'Despesa de supermercado sem cupom/NF-e para a atividade',
-        risk: 'Médio · Sem Comprovante',
-        status: 'pending',
-        target: '',
-      },
-    ],
-    createdAt: now,
-    updatedAt: now,
-  };
-}
-
-export function sanitizeOrganizationForAdmin(org: Organization, clientsCount: number) {
-  return {
-    id: org.id,
-    name: org.name,
-    cnpj: org.cnpj,
-    contactEmail: org.contactEmail,
-    plan: org.plan,
-    status: org.status as OfficeStatus,
-    createdAt: org.createdAt,
-    clientsCount,
-  };
-}
-
-export function normalizeProvedor(input: string): BankProvedor {
-  const lower = input.trim().toLowerCase();
-  if (lower === 'asaas') return 'asaas';
-  if (lower === 'inter' || lower === 'banco inter') return 'inter';
-  if (lower === 'cora') return 'cora';
-  if (lower === 'sefaz' || lower.includes('sefaz') || lower.includes('fazenda')) return 'sefaz';
-  return 'open_finance';
-}
-
-export function providerDisplayName(provedor: BankProvedor): string {
-  switch (provedor) {
-    case 'asaas':
-      return 'Asaas';
-    case 'inter':
-      return 'Banco Inter';
-    case 'cora':
-      return 'Cora';
-    case 'sefaz':
-      return 'SEFAZ / NFS-e Nacional';
-    default:
-      return 'Open Finance Brasil';
-  }
-}
-
